@@ -4,8 +4,8 @@
 
 | Kişi | Alan | Adım |
 |---|---|---|
-| Kişi 1 | Pompa programı, tank yönetimi, günlük rapor | 7 |
-| Kişi 2 | Kasa TCP sunucusu, canlı pompa ekranı, ödeme, yakıt fiyatı | 7 |
+| AlperenSen1 | Pompa programı, tank yönetimi, günlük rapor | 7 |
+| Ayberk330 | Kasa TCP sunucusu, canlı pompa ekranı, ödeme, yakıt fiyatı | 7 |
 | Kişi 3 | Market, stok, plaka takibi, market indirimi | 7 |
 
 Kimse kimsenin kodunu çağırmaz. Parçalar yalnızca aşağıdaki **veritabanı** ve **TCP mesajları** üzerinden konuşur.
@@ -26,11 +26,11 @@ Aşağıdakiler **üçü de onaylamadan değiştirilmez.** JDK 17 veya üstü ve
 src/main/resources/            schema.sql, seed.sql        (ortak)
 src/main/java/station/common/  Db.java                     (ortak)
 src/main/java/station/app/     MainApp.java                (ortak)
-src/main/java/station/pump/    pompa programı              (Kişi 1)
-src/main/java/station/tank/    TankView, TankWarningBar    (Kişi 1)
-src/main/java/station/report/  ReportView                  (Kişi 1)
-src/main/java/station/live/    LiveView, sunucu            (Kişi 2)
-src/main/java/station/price/   PriceView                   (Kişi 2)
+src/main/java/station/pump/    pompa programı              (AlperenSen1)
+src/main/java/station/tank/    TankView, TankWarningBar    (AlperenSen1)
+src/main/java/station/report/  ReportView                  (AlperenSen1)
+src/main/java/station/live/    LiveView, sunucu            (Ayberk330)
+src/main/java/station/price/   PriceView                   (Ayberk330)
 src/main/java/station/shop/    ShopView, indirim hesabı    (Kişi 3)
 src/main/java/station/plate/   PlateView                   (Kişi 3)
 ```
@@ -131,7 +131,7 @@ Herkes başkasını beklemeden bununla test eder:
 
 ---
 
-## 2. Kişi 1 – Pompa Programı, Tanklar, Rapor
+## 2. AlperenSen1 – Pompa Programı, Tanklar, Rapor
 
 **Bağımsız test:** Pompa için testte küçük bir sahte kasa sunucusu yaz. Tank ve rapor için `seed.sql` kullan.
 
@@ -149,7 +149,7 @@ Herkes başkasını beklemeden bununla test eder:
 mvn compile exec:java "-Dexec.mainClass=station.pump.PumpMain" "-Dexec.args=1"
 ```
 
-## 3. Kişi 2 – Kasa Sunucusu, Canlı Ekran, Ödeme, Fiyat
+## 3. Ayberk330 – Kasa Sunucusu, Canlı Ekran, Ödeme, Fiyat
 
 **Bağımsız test:** Testte sahte pompa yaz (sokete yukarıdaki JSON satırlarını yollayan küçük bir sınıf).
 
