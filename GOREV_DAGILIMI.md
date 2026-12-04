@@ -12,13 +12,13 @@ Kimse kimsenin kodunu çağırmaz. Parçalar yalnızca aşağıdaki **veritaban�
 
 ---
 
-## 0. Ortak İskelet (kod yazmaya başlamadan önce, tek commit)
+## 0. Ortak İskelet (depoda hazır)
 
-Üç kişi birlikte bir kez hazırlar. Sonrasında **üçü de onaylamadan değiştirilmez.**
+Aşağıdakiler **üçü de onaylamadan değiştirilmez.** JDK 17 veya üstü ve Maven gerekir.
 
 - `pom.xml` (tüm bağımlılıklar)
 - `schema.sql` (bölüm 1.2) ve `seed.sql` (bölüm 1.4)
-- `Db.java`: `connect()` (`busy_timeout` açık) ve `init()` (SQL dosyalarını çalıştırır). Veritabanı yolu testte değiştirilebilir olmalı.
+- `Db.java`: `connect()` ve `init()` (tabloları oluşturur, veritabanı boşsa örnek veriyi yükler). Veritabanı yolu `-Dstation.db=...` ile değişir; sıfırlamak için `station.db` silinir.
 - `MainApp.java`: üstte `TankWarningBar`, altta sekmeler: `LiveView`, `PriceView`, `ShopView`, `PlateView`, `TankView`, `ReportView`
 - Bu 7 sınıfın **boş hâli** (her biri `extends BorderPane`). Böylece kasa programı ilk günden açılır.
 
@@ -36,6 +36,16 @@ src/main/java/station/plate/   PlateView                   (Kişi 3)
 ```
 
 Testler `src/test/java` altında aynı paket sahipliğiyle durur. Herkes kendi dalında çalışır; `main`'e yalnızca `mvn test` geçen kod birleştirilir.
+
+Testleri çalıştırma ve kasa programını açma:
+
+```powershell
+mvn test
+```
+
+```powershell
+mvn javafx:run
+```
 
 ## 1. Ortak Sözleşme
 
