@@ -1,6 +1,6 @@
 package station.shop;
 
-import javafx.scene.layout.BorderPane;
+import javax.swing.JPanel;
 
-public class ShopView extends BorderPane {
+public class ShopView extends JPanel {
 }

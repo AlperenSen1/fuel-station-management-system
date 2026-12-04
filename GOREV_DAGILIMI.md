@@ -1,6 +1,6 @@
 # Akaryakıt İstasyonu Yönetim Sistemi – Görev Dağılımı
 
-1 kasa programı (JavaFX) + 6 pompa programı (konsol). Java 17, JavaFX, Maven, JUnit 5, SQLite (JDBC), Gson.
+1 kasa programı (Swing) + 6 pompa programı (konsol). Java 17, Swing, Maven, JUnit 5, SQLite (JDBC), Gson.
 
 | Kişi | Alan | Adım |
 |---|---|---|
@@ -20,7 +20,7 @@ Aşağıdakiler **üçü de onaylamadan değiştirilmez.** JDK 17 veya üstü ve
 - `schema.sql` (bölüm 1.2) ve `seed.sql` (bölüm 1.4)
 - `Db.java`: `connect()` ve `init()` (tabloları oluşturur, veritabanı boşsa örnek veriyi yükler). Veritabanı yolu `-Dstation.db=...` ile değişir; sıfırlamak için `station.db` silinir.
 - `MainApp.java`: üstte `TankWarningBar`, altta sekmeler: `LiveView`, `PriceView`, `ShopView`, `PlateView`, `TankView`, `ReportView`
-- Bu 7 sınıfın **boş hâli** (her biri `extends BorderPane`). Böylece kasa programı ilk günden açılır.
+- Bu 7 sınıfın **boş hâli** (her biri `extends JPanel`). Böylece kasa programı ilk günden açılır.
 
 ```
 src/main/resources/            schema.sql, seed.sql        (ortak)
@@ -44,7 +44,7 @@ mvn test
 ```
 
 ```powershell
-mvn javafx:run
+mvn compile exec:java
 ```
 
 ## 1. Ortak Sözleşme
@@ -54,7 +54,8 @@ mvn javafx:run
 - Yakıt: `GASOLINE95`, `DIESEL`, `LPG`. Ödeme: `CASH`, `CARD`.
 - Plaka boşluksuz ve büyük harf: `34ABC123` (`toUpperCase(Locale.ROOT)`).
 - Veritabanına sadece kasa programı erişir; pompalar erişmez.
-- Ekranlar veriyi butonla veya 2 saniyede bir yeniler.
+- Arayüz **Java Swing** ile elle yazılır. **JavaFX kullanılmaz**, designer kullanımı sınırlı tutulur.
+- Ekranlar veriyi butonla veya 2 saniyede bir (`javax.swing.Timer`) yeniler.
 
 ### 1.2 Veritabanı (`schema.sql`)
 
@@ -121,6 +122,7 @@ Tank seviyesi ve indirim bakiyesi **saklanmaz, hesaplanır**:
 - Pompa `HELLO` ve `DONE` sonrasında **kilitlidir**; `UNLOCK` gelmeden dolum başlatamaz.
 - Kasa `UNLOCK`'u şu durumlarda yollar: `HELLO` geldi ve o pompada ödenmemiş satış yok; veya ödeme alındı.
 - Dolum sırasında arıza olursa pompa önce `DONE`, sonra `FAULT` yollar.
+
 ### 1.4 Örnek veri (`seed.sql`)
 Herkes başkasını beklemeden bununla test eder:
 - 3 yakıt fiyatı; 3 tank, her birine 10.000 L açılış dolumu
@@ -132,6 +134,8 @@ Herkes başkasını beklemeden bununla test eder:
 ---
 
 ## 2. AlperenSen1 – Pompa Programı, Tanklar, Rapor
+
+> **Not:** Derste gösterildiği için **JNI** kullanmaya çalış. Örnek: pompanın akış sayacını C ile yazıp Java'dan çağır (C derleyicisi gerekir, ör. MinGW `gcc`).
 
 **Bağımsız test:** Pompa için testte küçük bir sahte kasa sunucusu yaz. Tank ve rapor için `seed.sql` kullan.
 
@@ -155,7 +159,7 @@ mvn compile exec:java "-Dexec.mainClass=station.pump.PumpMain" "-Dexec.args=1"
 
 1. **TCP sunucusu:** Port 5000'i arka planda dinle. **Her pompa için ayrı thread.** Bozuk veya geçersiz mesaj kaydedilip yok sayılır; sunucu çökmez.
 2. **Pompa durumu:** Boşta, dolum, ödeme bekliyor, servis dışı (`FAULT`), çevrimdışı (bağlantı yok). Bir pompanın kopması diğerlerini etkilemez.
-3. **Canlı ekran (`LiveView`):** 6 satır: durum, plaka, yakıt, anlık litre ve tutar. Hedefli modda yüzde ve ilerleme çubuğu; full modda çubuk yok. Ekran yalnızca JavaFX thread'inde (`Platform.runLater`) güncellenir.
+3. **Canlı ekran (`LiveView`):** 6 satır: durum, plaka, yakıt, anlık litre ve tutar. Hedefli modda yüzde ve ilerleme çubuğu; full modda çubuk yok. Ekran yalnızca Swing event thread'inde (`SwingUtilities.invokeLater`) güncellenir.
 4. **Satış kaydı:** `DONE` gelince `fuel_sale`'e `payment = NULL` ile ekle. Dolum sırasında bağlantı koparsa son `PROGRESS` değerleriyle kaydet.
 5. **Ödeme:** Satıra Nakit / Kart butonu koy, satışı güncelle, `UNLOCK` yolla. Aynı satış iki kez ödenemez. Pompa çevrimdışıyken de ödeme alınabilir. Program yeniden açılınca ödenmemiş satışlar geri gelir.
 6. **Fiyat ekranı (`PriceView`):** 3 yakıtın fiyatını güncelle. `PRICE_REQUEST`'e veritabanındaki güncel fiyatla cevap ver. Süren dolumun fiyatı değişmez.
@@ -164,6 +168,8 @@ mvn compile exec:java "-Dexec.mainClass=station.pump.PumpMain" "-Dexec.args=1"
 **Bitti sayılır:** 6 sahte pompa aynı anda dolum yaparken ekran donmuyor; ödemeler veritabanında doğru.
 
 ## 4. Kişi 3 – Market, Plaka Takibi, İndirim
+
+> **Not:** Derste gösterildiği için **RMI** kullanmaya çalış. Örnek: küçük bir yönetici istemcisi, plakanın litre ve indirim bakiyesini kasadan uzaktan sorgulasın (RMI sunucusu `PlateView` içinden başlatılırsa `MainApp` değişmez).
 
 **Bağımsız test:** `seed.sql` içindeki yakıt satışlarını kullan; pompa veya sunucu gerekmez.
 

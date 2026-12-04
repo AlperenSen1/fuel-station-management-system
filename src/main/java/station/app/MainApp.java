@@ -1,11 +1,10 @@
 package station.app;
 
-import javafx.application.Application;
-import javafx.scene.Scene;
-import javafx.scene.control.Tab;
-import javafx.scene.control.TabPane;
-import javafx.scene.layout.BorderPane;
-import javafx.stage.Stage;
+import java.awt.BorderLayout;
+import java.sql.SQLException;
+import javax.swing.JFrame;
+import javax.swing.JTabbedPane;
+import javax.swing.SwingUtilities;
 import station.common.Db;
 import station.live.LiveView;
 import station.plate.PlateView;
@@ -15,26 +14,27 @@ import station.shop.ShopView;
 import station.tank.TankView;
 import station.tank.TankWarningBar;
 
-public class MainApp extends Application {
-    @Override
-    public void start(Stage stage) throws Exception {
+public class MainApp {
+    public static void main(String[] args) throws SQLException {
         Db.init();
-        TabPane tabs = new TabPane(
-                new Tab("Pompalar", new LiveView()),
-                new Tab("Fiyatlar", new PriceView()),
-                new Tab("Market", new ShopView()),
-                new Tab("Plaka", new PlateView()),
-                new Tab("Tanklar", new TankView()),
-                new Tab("Rapor", new ReportView()));
-        tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
-        BorderPane root = new BorderPane(tabs);
-        root.setTop(new TankWarningBar());
-        stage.setTitle("Akaryakıt İstasyonu");
-        stage.setScene(new Scene(root, 1000, 650));
-        stage.show();
+        SwingUtilities.invokeLater(MainApp::showWindow);
     }
 
-    public static void main(String[] args) {
-        launch(args);
+    private static void showWindow() {
+        JTabbedPane tabs = new JTabbedPane();
+        tabs.addTab("Pompalar", new LiveView());
+        tabs.addTab("Fiyatlar", new PriceView());
+        tabs.addTab("Market", new ShopView());
+        tabs.addTab("Plaka", new PlateView());
+        tabs.addTab("Tanklar", new TankView());
+        tabs.addTab("Rapor", new ReportView());
+
+        JFrame frame = new JFrame("Akaryakıt İstasyonu");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.add(new TankWarningBar(), BorderLayout.NORTH);
+        frame.add(tabs, BorderLayout.CENTER);
+        frame.setSize(1000, 650);
+        frame.setLocationRelativeTo(null);
+        frame.setVisible(true);
     }
 }

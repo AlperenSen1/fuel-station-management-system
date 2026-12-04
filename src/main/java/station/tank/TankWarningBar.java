@@ -1,6 +1,6 @@
 package station.tank;
 
-import javafx.scene.layout.BorderPane;
+import javax.swing.JPanel;
 
-public class TankWarningBar extends BorderPane {
+public class TankWarningBar extends JPanel {
 }

@@ -1,6 +1,6 @@
 package station.report;
 
-import javafx.scene.layout.BorderPane;
+import javax.swing.JPanel;
 
-public class ReportView extends BorderPane {
+public class ReportView extends JPanel {
 }

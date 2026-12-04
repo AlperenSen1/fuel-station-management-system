@@ -1,6 +1,6 @@
 package station.plate;
 
-import javafx.scene.layout.BorderPane;
+import javax.swing.JPanel;
 
-public class PlateView extends BorderPane {
+public class PlateView extends JPanel {
 }

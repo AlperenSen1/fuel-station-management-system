@@ -1,6 +1,6 @@
 package station.live;
 
-import javafx.scene.layout.BorderPane;
+import javax.swing.JPanel;
 
-public class LiveView extends BorderPane {
+public class LiveView extends JPanel {
 }

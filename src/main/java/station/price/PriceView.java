@@ -1,6 +1,6 @@
 package station.price;
 
-import javafx.scene.layout.BorderPane;
+import javax.swing.JPanel;
 
-public class PriceView extends BorderPane {
+public class PriceView extends JPanel {
 }
