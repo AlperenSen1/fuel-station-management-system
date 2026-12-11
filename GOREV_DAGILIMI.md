@@ -135,8 +135,6 @@ Herkes başkasını beklemeden bununla test eder:
 
 ## 2. AlperenSen1 – Pompa Programı, Tanklar, Rapor
 
-> **Not:** Derste gösterildiği için **JNI** kullanmaya çalış. Örnek: pompanın akış sayacını C ile yazıp Java'dan çağır (C derleyicisi gerekir, ör. MinGW `gcc`).
-
 **Bağımsız test:** Pompa için testte küçük bir sahte kasa sunucusu yaz. Tank ve rapor için `seed.sql` kullan.
 
 1. **Pompa programı:** `PumpMain` pompa numarasını (1–6) argüman alır, kasaya bağlanır, `HELLO` yollar. Bağlantı yoksa veya koparsa dolumu durdurur ve 2 saniyede bir yeniden dener.
@@ -168,8 +166,6 @@ mvn compile exec:java "-Dexec.mainClass=station.pump.PumpMain" "-Dexec.args=1"
 **Bitti sayılır:** 6 sahte pompa aynı anda dolum yaparken ekran donmuyor; ödemeler veritabanında doğru.
 
 ## 4. Kişi 3 – Market, Plaka Takibi, İndirim
-
-> **Not:** Derste gösterildiği için **RMI** kullanmaya çalış. Örnek: küçük bir yönetici istemcisi, plakanın litre ve indirim bakiyesini kasadan uzaktan sorgulasın (RMI sunucusu `PlateView` içinden başlatılırsa `MainApp` değişmez).
 
 **Bağımsız test:** `seed.sql` içindeki yakıt satışlarını kullan; pompa veya sunucu gerekmez.
 
