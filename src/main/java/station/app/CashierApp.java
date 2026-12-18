@@ -14,10 +14,10 @@ import station.shop.ShopView;
 import station.tank.TankView;
 import station.tank.TankWarningBar;
 
-public class MainApp {
+public class CashierApp {
     public static void main(String[] args) throws SQLException {
         Db.init();
-        SwingUtilities.invokeLater(MainApp::showWindow);
+        SwingUtilities.invokeLater(CashierApp::showWindow);
     }
 
     private static void showWindow() {

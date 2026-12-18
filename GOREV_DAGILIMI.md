@@ -19,13 +19,13 @@ Aşağıdakiler **üçü de onaylamadan değiştirilmez.** JDK 17 veya üstü ve
 - `pom.xml` (tüm bağımlılıklar)
 - `schema.sql` (bölüm 1.2) ve `seed.sql` (bölüm 1.4)
 - `Db.java`: `connect()` ve `init()` (tabloları oluşturur, veritabanı boşsa örnek veriyi yükler). Veritabanı yolu `-Dstation.db=...` ile değişir; sıfırlamak için `station.db` silinir.
-- `MainApp.java`: üstte `TankWarningBar`, altta sekmeler: `LiveView`, `PriceView`, `ShopView`, `PlateView`, `TankView`, `ReportView`
+- `CashierApp.java`: üstte `TankWarningBar`, altta sekmeler: `LiveView`, `PriceView`, `ShopView`, `PlateView`, `TankView`, `ReportView`
 - Bu 7 sınıfın **boş hâli** (her biri `extends JPanel`). Böylece kasa programı ilk günden açılır.
 
 ```
 src/main/resources/            schema.sql, seed.sql        (ortak)
 src/main/java/station/common/  Db.java                     (ortak)
-src/main/java/station/app/     MainApp.java                (ortak)
+src/main/java/station/app/     CashierApp.java             (ortak)
 src/main/java/station/pump/    pompa programı              (AlperenSen1)
 src/main/java/station/tank/    TankView, TankWarningBar    (AlperenSen1)
 src/main/java/station/report/  ReportView                  (AlperenSen1)
@@ -54,6 +54,8 @@ mvn compile exec:java
 - Yakıt: `GASOLINE95`, `DIESEL`, `LPG`. Ödeme: `CASH`, `CARD`.
 - Plaka boşluksuz ve büyük harf: `34ABC123` (`toUpperCase(Locale.ROOT)`).
 - Veritabanına sadece kasa programı erişir; pompalar erişmez.
+- Hiçbir sınıfın adı `Main` olmaz (hoca kuralı). Giriş sınıfları: `CashierApp` (kasa), `PumpApp` (pompa).
+- Dosya adı, içindeki `public` sınıfın adıyla birebir aynı olmalı (`Db.java` ↔ `public class Db`); yoksa Eclipse çalıştırmaz.
 - Arayüz **Java Swing** ile elle yazılır. **JavaFX kullanılmaz**, designer kullanımı sınırlı tutulur.
 - Ekranlar veriyi butonla veya 2 saniyede bir (`javax.swing.Timer`) yeniler.
 
@@ -137,7 +139,7 @@ Herkes başkasını beklemeden bununla test eder:
 
 **Bağımsız test:** Pompa için testte küçük bir sahte kasa sunucusu yaz. Tank ve rapor için `seed.sql` kullan.
 
-1. **Pompa programı:** `PumpMain` pompa numarasını (1–6) argüman alır, kasaya bağlanır, `HELLO` yollar. Bağlantı yoksa veya koparsa dolumu durdurur ve 2 saniyede bir yeniden dener.
+1. **Pompa programı:** `PumpApp` pompa numarasını (1–6) argüman alır, kasaya bağlanır, `HELLO` yollar. Bağlantı yoksa veya koparsa dolumu durdurur ve 2 saniyede bir yeniden dener.
 2. **Konsol girişi:** Plaka, yakıt türü, mod (TL / litre / full) sorulur. Geçersiz girişte tekrar sorulur. Arıza ve onarım komutları ekle.
 3. **Dolum simülasyonu:** Fiyatı iste ve dolum boyunca sabit tut. `START`, her 200 ms `PROGRESS`, sonunda `DONE` yolla. Hedefli modda tam hedefte dur. Full modda 30–60 L arası rastgele bir depo dolunca dur. Tutar = `ml × fiyat / 1000` (yuvarlanır); TL modunda son tutar tam hedefe eşit olur.
 4. **Tank ekranı (`TankView`):** 3 tankın seviyesini göster. Tanker dolumu kaydet; 0, negatif veya kapasiteyi aşan miktarı reddet.
@@ -148,7 +150,7 @@ Herkes başkasını beklemeden bununla test eder:
 **Bitti sayılır:** 6 pompa ayrı terminalde sahte sunucuya bağlanıp dolum yapıyor; tank ve rapor ekranları örnek veriyle doğru.
 
 ```powershell
-mvn compile exec:java "-Dexec.mainClass=station.pump.PumpMain" "-Dexec.args=1"
+mvn compile exec:java "-Dexec.mainClass=station.pump.PumpApp" "-Dexec.args=1"
 ```
 
 ## 3. Ayberk330 – Kasa Sunucusu, Canlı Ekran, Ödeme, Fiyat
