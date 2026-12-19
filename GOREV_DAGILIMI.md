@@ -6,7 +6,7 @@
 |---|---|---|
 | AlperenSen1 | Pompa programı, tank yönetimi, günlük rapor | 7 |
 | Ayberk330 | Kasa TCP sunucusu, canlı pompa ekranı, ödeme, yakıt fiyatı | 7 |
-| Kişi 3 | Market, stok, plaka takibi, market indirimi | 7 |
+| Melih-Kabukcu | Market, stok, plaka takibi, market indirimi | 7 |
 
 Kimse kimsenin kodunu çağırmaz. Parçalar yalnızca aşağıdaki **veritabanı** ve **TCP mesajları** üzerinden konuşur.
 
@@ -31,8 +31,8 @@ src/main/java/station/tank/    TankView, TankWarningBar    (AlperenSen1)
 src/main/java/station/report/  ReportView                  (AlperenSen1)
 src/main/java/station/live/    LiveView, sunucu            (Ayberk330)
 src/main/java/station/price/   PriceView                   (Ayberk330)
-src/main/java/station/shop/    ShopView, indirim hesabı    (Kişi 3)
-src/main/java/station/plate/   PlateView                   (Kişi 3)
+src/main/java/station/shop/    ShopView, indirim hesabı    (Melih-Kabukcu)
+src/main/java/station/plate/   PlateView                   (Melih-Kabukcu)
 ```
 
 Testler `src/test/java` altında aynı paket sahipliğiyle durur. Herkes kendi dalında çalışır; `main`'e yalnızca `mvn test` geçen kod birleştirilir.
@@ -167,7 +167,7 @@ mvn compile exec:java "-Dexec.mainClass=station.pump.PumpApp" "-Dexec.args=1"
 
 **Bitti sayılır:** 6 sahte pompa aynı anda dolum yaparken ekran donmuyor; ödemeler veritabanında doğru.
 
-## 4. Kişi 3 – Market, Plaka Takibi, İndirim
+## 4. Melih-Kabukcu – Market, Plaka Takibi, İndirim
 
 **Bağımsız test:** `seed.sql` içindeki yakıt satışlarını kullan; pompa veya sunucu gerekmez.
 
