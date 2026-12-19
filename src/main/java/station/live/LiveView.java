@@ -41,8 +41,11 @@ public class LiveView extends JPanel {
             rows[i] = new PumpRow(server.getPump(i), messageLabel);
             table.add(rows[i]);
         }
-        add(table, BorderLayout.NORTH);
-        add(messageLabel, BorderLayout.SOUTH);
+        // Mesaj, pencerenin en altında değil tablonun hemen altında görünsün.
+        JPanel top = new JPanel(new BorderLayout(0, 12));
+        top.add(table, BorderLayout.NORTH);
+        top.add(messageLabel, BorderLayout.SOUTH);
+        add(top, BorderLayout.NORTH);
         refresh();
 
         // Swing Timer, Swing thread'inde çalışır; ekranı buradan güncellemek güvenli.

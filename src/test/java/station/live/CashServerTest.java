@@ -14,6 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import station.common.Db;
+import station.price.PriceDb;
 
 class CashServerTest {
     private static final String UNLOCK = "{\"type\":\"UNLOCK\"}";
@@ -201,6 +202,27 @@ class CashServerTest {
         assertTrue(pump1.hasUnpaidSale());
         assertEquals("35ABC35", pump1.getPlate());
         assertEquals(40000, pump1.getMl());
+    }
+
+    @Test
+    void priceChangeDuringFillingKeepsOldPrice() throws Exception {
+        FakePump p1 = helloPump(1);
+        p1.send("{\"type\":\"START\",\"pump\":1,\"plate\":\"35ABC35\",\"fuel\":\"DIESEL\",\"priceKurus\":4600,\"mode\":\"LITERS\",\"target\":40000}");
+        waitForStatus(1, PumpStatus.FILLING);
+
+        PriceDb.setPrice("DIESEL", 5000); // dolum sürerken fiyat değişti
+        p1.send("{\"type\":\"DONE\",\"pump\":1,\"ml\":40000,\"amountKurus\":184000}");
+        waitForStatus(1, PumpStatus.WAITING_PAYMENT);
+
+        // Süren dolum eski fiyatla kaydedilir
+        assertEquals("4600", text("SELECT price_kurus FROM fuel_sale WHERE plate='35ABC35'"));
+
+        // Yeni dolum isteyen pompa yeni fiyatı alır
+        FakePump p3 = helloPump(3);
+        p3.send("{\"type\":\"PRICE_REQUEST\",\"pump\":3,\"fuel\":\"DIESEL\"}");
+        assertEquals("{\"type\":\"PRICE\",\"fuel\":\"DIESEL\",\"priceKurus\":5000}", p3.read());
+        p1.close();
+        p3.close();
     }
 
     // ---- yardımcı metotlar ----
