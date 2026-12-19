@@ -29,6 +29,7 @@ import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
+import javax.swing.Timer;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.AbstractTableModel;
@@ -55,6 +56,8 @@ public class ShopView extends JPanel {
     private final JButton cashButton = new JButton("Nakit");
     private final JButton cardButton = new JButton("Kart");
     private final JButton discountOnlyButton = new JButton("İndirimle Tamamla");
+    /** Kasiyere en son gösterilen indirim; satış bu tutarla onaylanır. */
+    private long shownDiscount;
 
     public ShopView() {
         super(new BorderLayout());
@@ -63,6 +66,12 @@ public class ShopView extends JPanel {
         add(split, BorderLayout.CENTER);
         reloadProducts();
         refreshCart();
+        // Plaka girilmişken bakiye pompada alınan ödemelerle değişebilir; gösterilen indirim taze kalsın.
+        new Timer(2000, e -> {
+            if (!plateField.getText().isBlank()) {
+                updateSummary();
+            }
+        }).start();
     }
 
     // ---------------------------------------------------------------- ürünler
@@ -330,6 +339,7 @@ public class ShopView extends JPanel {
             balanceLabel.setText("okunamadı: " + e.getMessage());
         }
         long discount = Math.min(balance, total);
+        shownDiscount = discount;
         totalLabel.setText(Money.format(total));
         discountLabel.setText(Money.format(discount));
         toPayLabel.setText(Money.format(total - discount));
@@ -347,7 +357,7 @@ public class ShopView extends JPanel {
         }
         Checkout.Receipt receipt;
         try {
-            receipt = Checkout.complete(cart, plateField.getText(), payment);
+            receipt = Checkout.complete(cart, plateField.getText(), payment, shownDiscount);
         } catch (IllegalArgumentException e) {
             error(e.getMessage());
             reloadProducts();
@@ -381,7 +391,7 @@ public class ShopView extends JPanel {
         }
         for (Product p : products.rows) {
             if (soldIds.contains(p.id()) && p.belowMin()) {
-                text.append("\n\nUyarı: ").append(p.name()).append(" eşiğin altına indi (stok ")
+                text.append("\n\nUyarı: ").append(p.name()).append(" eşiğin altında (stok ")
                         .append(p.stock()).append(", eşik ").append(p.minStock()).append(").");
             }
         }

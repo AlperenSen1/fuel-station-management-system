@@ -23,12 +23,15 @@ public final class Checkout {
     /**
      * Plaka girilmişse bakiyeden min(bakiye, sepet toplamı) düşülür, kalanı nakit veya kartla alınır.
      * Kalan sıfırsa verilen ödeme türü yok sayılır. Herhangi bir hata olursa (yetersiz stok, ödeme
-     * türü seçilmemiş, geçersiz plaka) hiçbir kayıt oluşmaz ve stok değişmez.
+     * türü seçilmemiş, geçersiz plaka, bakiye değişmiş) hiçbir kayıt oluşmaz ve stok değişmez.
      *
      * @param plateInput kullanıcının yazdığı plaka; boşsa indirimsiz satış
      * @param payment kalan tutar için CASH veya CARD; tamamı indirimle ödenecekse null olabilir
+     * @param shownDiscountKurus kasiyere gösterilen indirim. Bakiye o andan beri değiştiyse (ör. pompada
+     *     ödeme alındı) kasiyerin onayladığından farklı bir tutar kaydedilmesin diye satış yapılmaz.
      */
-    public static Receipt complete(Cart cart, String plateInput, Payment payment) throws SQLException {
+    public static Receipt complete(Cart cart, String plateInput, Payment payment, long shownDiscountKurus)
+            throws SQLException {
         if (cart.isEmpty()) {
             throw new IllegalArgumentException("Sepet boş.");
         }
@@ -43,6 +46,11 @@ public final class Checkout {
                 long discount = 0;
                 if (plate != null) {
                     discount = Math.min(Discount.of(c, plate, YearMonth.now()).balanceKurus(), total);
+                }
+                if (discount != shownDiscountKurus) {
+                    throw new IllegalArgumentException("İndirim bakiyesi değişti: ekranda "
+                            + Money.format(shownDiscountKurus) + ", şu an " + Money.format(discount)
+                            + ". Tutarı kontrol edip tekrar deneyin.");
                 }
                 Payment paidWith = null;
                 if (discount < total) {

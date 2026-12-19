@@ -3,6 +3,7 @@ package station.shop;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
 import java.sql.SQLException;
@@ -33,7 +34,7 @@ class CheckoutTest {
         cart.add(product(1), 2);
         cart.add(product(2), 1);
 
-        Checkout.Receipt r = Checkout.complete(cart, "  ", Payment.CASH);
+        Checkout.Receipt r = Checkout.complete(cart, "  ", Payment.CASH, 0);
 
         assertEquals(6500, r.totalKurus());
         assertEquals(0, r.discountKurus());
@@ -55,7 +56,7 @@ class CheckoutTest {
         cart.add(product(1), 2);
         cart.add(product(2), 1);
 
-        Checkout.Receipt r = Checkout.complete(cart, " 34abc123 ", Payment.CARD);
+        Checkout.Receipt r = Checkout.complete(cart, " 34abc123 ", Payment.CARD, 6500);
 
         assertEquals("34ABC123", r.plate());
         assertEquals(6500, r.discountKurus());
@@ -72,7 +73,7 @@ class CheckoutTest {
         cart.add(product(5), 3);   // 1350 TL
         cart.add(product(4), 6);   //  720 TL
 
-        Checkout.Receipt r = Checkout.complete(cart, "34ABC123", Payment.CARD);
+        Checkout.Receipt r = Checkout.complete(cart, "34ABC123", Payment.CARD, 200_000);
 
         assertEquals(207_000, r.totalKurus());
         assertEquals(200_000, r.discountKurus());
@@ -88,7 +89,7 @@ class CheckoutTest {
         Cart cart = new Cart();
         cart.add(product(3), 1);
 
-        Checkout.Receipt r = Checkout.complete(cart, "06XYZ06", Payment.CASH);
+        Checkout.Receipt r = Checkout.complete(cart, "06XYZ06", Payment.CASH, 0);
 
         assertEquals(0, r.discountKurus());
         assertEquals(1, TestDb.number("SELECT COUNT(*) FROM shop_sale WHERE id=" + r.saleId()
@@ -102,7 +103,9 @@ class CheckoutTest {
         // Sepet eski bir listeye göre doldurulmuş: ekranda 10 görünüyordu ama veritabanında 3 var.
         cart.add(new Product(5, "Motor Yağı 1 L", 45000, 10, 5), 4);
 
-        assertThrows(IllegalArgumentException.class, () -> Checkout.complete(cart, "34ABC123", Payment.CASH));
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> Checkout.complete(cart, "34ABC123", Payment.CASH, 182_000));
+        assertTrue(e.getMessage().startsWith("Stokta yeterli Motor Yağı 1 L yok"), e.getMessage());
         assertNothingChanged();
     }
 
@@ -110,23 +113,51 @@ class CheckoutTest {
     void missingPaymentCreatesNoRecords() throws SQLException {
         Cart cart = new Cart();
         cart.add(product(1), 2);
-        assertThrows(IllegalArgumentException.class, () -> Checkout.complete(cart, "", null));
+        assertThrows(IllegalArgumentException.class, () -> Checkout.complete(cart, "", null, 0));
 
         // Bakiye sepetin bir kısmını karşılıyor; kalan için yine ödeme türü gerekir.
         Cart big = new Cart();
         big.add(product(5), 3);
         big.add(product(4), 6);
-        assertThrows(IllegalArgumentException.class, () -> Checkout.complete(big, "34ABC123", null));
+        assertThrows(IllegalArgumentException.class, () -> Checkout.complete(big, "34ABC123", null, 200_000));
         assertNothingChanged();
     }
 
     @Test
     void emptyCartOrInvalidPlateCreatesNoRecords() throws SQLException {
-        assertThrows(IllegalArgumentException.class, () -> Checkout.complete(new Cart(), "", Payment.CASH));
+        assertThrows(IllegalArgumentException.class, () -> Checkout.complete(new Cart(), "", Payment.CASH, 0));
         Cart cart = new Cart();
         cart.add(product(1), 2);
-        assertThrows(IllegalArgumentException.class, () -> Checkout.complete(cart, "34-ABC", Payment.CASH));
+        assertThrows(IllegalArgumentException.class, () -> Checkout.complete(cart, "34-ABC", Payment.CASH, 0));
         assertNothingChanged();
+    }
+
+    @Test
+    void balanceGrewSinceShownCreatesNoRecords() throws SQLException {
+        // Kasiyer 06XYZ06 için 0 TL indirim gördü; bu arada pompada 100 L ödendi.
+        TestDb.exec("INSERT INTO fuel_sale (pump, plate, fuel, ml, price_kurus, amount_kurus, payment)"
+                + " VALUES (5, '06XYZ06', 'DIESEL', 100000, 4600, 460000, 'CARD')");
+        Cart cart = new Cart();
+        cart.add(product(3), 1);
+
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> Checkout.complete(cart, "06XYZ06", Payment.CASH, 0));
+        assertTrue(e.getMessage().startsWith("İndirim bakiyesi değişti"), e.getMessage());
+        assertNothingChanged();
+        assertEquals(100_000, Discount.of("06XYZ06").balanceKurus());
+    }
+
+    @Test
+    void balanceShrankSinceShownCreatesNoRecords() throws SQLException {
+        Cart cart = new Cart();
+        cart.add(product(1), 2);
+        // Kasiyer 20 TL indirim gördü; bu arada bakiyenin tamamı başka bir satışta kullanıldı.
+        TestDb.exec("INSERT INTO shop_sale (plate, total_kurus, discount_kurus) VALUES ('34ABC123', 200000, 200000)");
+
+        assertThrows(IllegalArgumentException.class, () -> Checkout.complete(cart, "34ABC123", Payment.CARD, 2000));
+        assertEquals(2, TestDb.number("SELECT COUNT(*) FROM shop_sale"));
+        assertEquals(2, TestDb.number("SELECT COUNT(*) FROM shop_sale_item"));
+        assertEquals(100, stock(1));
     }
 
     private static void assertNothingChanged() throws SQLException {
