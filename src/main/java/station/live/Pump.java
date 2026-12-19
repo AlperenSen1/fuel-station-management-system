@@ -14,8 +14,9 @@ public class Pump {
     private final int number;
     private PumpStatus status = PumpStatus.OFFLINE;
     private PumpConnection connection; // null ise pompa bağlı değil
+    private int saleId;                // ödenmemiş satışın id'si, 0 = ödenmemiş satış yok
 
-    // Son (veya süren) dolumun bilgileri
+    // Süren dolumun veya ödenmemiş satışın bilgileri
     private String plate = "";
     private String fuel = "";
     private int priceKurus;
@@ -28,12 +29,30 @@ public class Pump {
         this.number = number;
     }
 
+    /** Veritabanındaki ödenmemiş satışı pompaya yükler. Varsa true döner. */
+    public synchronized boolean loadUnpaidSale() throws SQLException {
+        Sale sale = SaleDb.findUnpaidSale(number);
+        if (sale == null) {
+            saleId = 0;
+            return false;
+        }
+        saleId = sale.id;
+        plate = sale.plate;
+        fuel = sale.fuel;
+        priceKurus = sale.priceKurus;
+        ml = sale.ml;
+        amountKurus = sale.amountKurus;
+        mode = "";
+        target = 0;
+        return true;
+    }
+
     /** HELLO geldi. Ödenmemiş satış yoksa pompanın kilidini açar. */
     public synchronized void connect(PumpConnection newConnection) throws SQLException {
         if (connection != null) {
             throw new IllegalStateException("Pompa " + number + " zaten bağlı");
         }
-        boolean unpaid = SaleDb.hasUnpaidSale(number);
+        boolean unpaid = loadUnpaidSale();
         connection = newConnection;
         if (unpaid) {
             status = PumpStatus.WAITING_PAYMENT;
@@ -91,7 +110,7 @@ public class Pump {
         if (ml < 0 || amountKurus < 0) {
             throw new IllegalArgumentException("Negatif değer olamaz");
         }
-        SaleDb.saveSale(number, plate, fuel, ml, priceKurus, amountKurus);
+        saleId = SaleDb.saveSale(number, plate, fuel, ml, priceKurus, amountKurus);
         this.ml = ml;
         this.amountKurus = amountKurus;
         status = PumpStatus.WAITING_PAYMENT;
@@ -103,11 +122,11 @@ public class Pump {
     }
 
     /** FIXED geldi: pompa onarıldı. */
-    public synchronized void fixed() throws SQLException {
+    public synchronized void fixed() {
         if (status != PumpStatus.FAULT) {
             throw new IllegalStateException("Pompa " + number + " arızalı değil");
         }
-        if (SaleDb.hasUnpaidSale(number)) {
+        if (saleId != 0) {
             status = PumpStatus.WAITING_PAYMENT;
         } else {
             status = PumpStatus.IDLE;
@@ -118,7 +137,7 @@ public class Pump {
     public synchronized void disconnect() {
         if (status == PumpStatus.FILLING && ml > 0) {
             try {
-                SaleDb.saveSale(number, plate, fuel, ml, priceKurus, amountKurus);
+                saleId = SaleDb.saveSale(number, plate, fuel, ml, priceKurus, amountKurus);
             } catch (SQLException e) {
                 System.out.println("Pompa " + number + " satışı kaydedilemedi: " + e.getMessage());
             }
@@ -127,8 +146,33 @@ public class Pump {
         connection = null;
     }
 
+    /**
+     * Kasada Nakit/Kart butonuna basıldı (payment = CASH veya CARD).
+     * Ödeme alındıysa true döner. Pompa çevrimdışıyken de çalışır.
+     */
+    public synchronized boolean pay(String payment) throws SQLException {
+        if (saleId == 0) {
+            return false; // ödenecek satış yok
+        }
+        if (!SaleDb.pay(saleId, payment)) {
+            return false; // bu satış zaten ödenmiş
+        }
+        saleId = 0;
+        if (status == PumpStatus.WAITING_PAYMENT) {
+            status = PumpStatus.IDLE; // arızalı veya çevrimdışıysa öyle kalır
+        }
+        if (connection != null) {
+            connection.send(UNLOCK); // pompa yeni dolum yapabilir
+        }
+        return true;
+    }
+
     public int getNumber() {
         return number;
+    }
+
+    public synchronized boolean hasUnpaidSale() {
+        return saleId != 0;
     }
 
     public synchronized PumpStatus getStatus() {

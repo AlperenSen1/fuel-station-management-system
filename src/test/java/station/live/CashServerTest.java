@@ -1,6 +1,8 @@
 package station.live;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -51,6 +53,7 @@ class CashServerTest {
         FakePump p2 = new FakePump(server.getPort());
         p2.send("{\"type\":\"HELLO\",\"pump\":2}");
         waitForStatus(2, PumpStatus.WAITING_PAYMENT);
+        assertEquals("06XYZ06", server.getPump(2).getPlate()); // satış bilgileri ekranda görünsün
 
         // İlk gelen satır UNLOCK değil, fiyat cevabı olmalı
         p2.send("{\"type\":\"PRICE_REQUEST\",\"pump\":2,\"fuel\":\"LPG\"}");
@@ -141,7 +144,83 @@ class CashServerTest {
         p1.close();
     }
 
+    @Test
+    void paymentUnlocksPump() throws Exception {
+        FakePump p1 = helloPump(1);
+        finishFilling(p1, 1);
+
+        assertTrue(server.getPump(1).pay("CASH"));
+        assertEquals(UNLOCK, p1.read());
+        assertEquals(PumpStatus.IDLE, server.getPump(1).getStatus());
+        assertEquals("CASH", text("SELECT payment FROM fuel_sale WHERE plate='35ABC35'"));
+        p1.close();
+    }
+
+    @Test
+    void sameSaleCannotBePaidTwice() throws Exception {
+        FakePump p1 = helloPump(1);
+        finishFilling(p1, 1);
+
+        assertTrue(server.getPump(1).pay("CASH"));
+        assertFalse(server.getPump(1).pay("CARD"));
+        assertEquals("CASH", text("SELECT payment FROM fuel_sale WHERE plate='35ABC35'"));
+        p1.close();
+    }
+
+    @Test
+    void offlinePumpCanBePaid() throws Exception {
+        // seed.sql: pompa 2 bağlı değil ama ödenmemiş satışı var; sunucu açılınca yüklenmiş olmalı
+        Pump pump2 = server.getPump(2);
+        assertEquals(PumpStatus.OFFLINE, pump2.getStatus());
+        assertTrue(pump2.hasUnpaidSale());
+        assertEquals("06XYZ06", pump2.getPlate());
+        assertEquals(180000, pump2.getAmountKurus());
+
+        assertTrue(pump2.pay("CARD"));
+        assertEquals(PumpStatus.OFFLINE, pump2.getStatus());
+        assertEquals("CARD", text("SELECT payment FROM fuel_sale WHERE plate='06XYZ06'"));
+
+        // Pompa sonra bağlanınca ödenmemiş satışı kalmadığı için kilidi açılır.
+        FakePump p2 = helloPump(2);
+        p2.close();
+    }
+
+    @Test
+    void unpaidSaleComesBackAfterRestart() throws Exception {
+        FakePump p1 = helloPump(1);
+        finishFilling(p1, 1);
+        p1.close();
+        waitForStatus(1, PumpStatus.OFFLINE);
+
+        // Kasa programı kapanıp yeniden açılmış gibi: aynı veritabanıyla yeni sunucu
+        server.close();
+        server = new CashServer(0);
+        server.start();
+
+        Pump pump1 = server.getPump(1);
+        assertTrue(pump1.hasUnpaidSale());
+        assertEquals("35ABC35", pump1.getPlate());
+        assertEquals(40000, pump1.getMl());
+    }
+
     // ---- yardımcı metotlar ----
+
+    /** 40 L dolum yapar ve ödeme beklemeye geçmesini bekler. */
+    private void finishFilling(FakePump p, int number) throws InterruptedException {
+        p.send("{\"type\":\"START\",\"pump\":" + number + ",\"plate\":\"35ABC35\",\"fuel\":\"DIESEL\",\"priceKurus\":4600,\"mode\":\"LITERS\",\"target\":40000}");
+        p.send("{\"type\":\"DONE\",\"pump\":" + number + ",\"ml\":40000,\"amountKurus\":184000}");
+        waitForStatus(number, PumpStatus.WAITING_PAYMENT);
+    }
+
+    /** Sorgunun ilk satırının ilk sütunu. */
+    private static String text(String sql) throws SQLException {
+        try (Connection c = Db.connect();
+             Statement s = c.createStatement();
+             ResultSet r = s.executeQuery(sql)) {
+            r.next();
+            return r.getString(1);
+        }
+    }
 
     /** Pompayı bağlar, HELLO yollar ve UNLOCK'u bekler. */
     private FakePump helloPump(int number) throws Exception {

@@ -4,18 +4,20 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.GridLayout;
 import java.io.IOException;
+import java.sql.SQLException;
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
 /**
- * Pompalar sekmesi: 6 pompanın canlı durumu.
- * Kasa sunucusunu da burası başlatır, böylece MainApp değişmez.
+ * Pompalar sekmesi: 6 pompanın canlı durumu ve ödeme butonları.
+ * Kasa sunucusunu da burası başlatır, böylece CashierApp değişmez.
  */
 public class LiveView extends JPanel {
     private CashServer server;
     private final PumpRow[] rows = new PumpRow[7]; // 1..6 kullanılır
+    private final JLabel messageLabel = new JLabel(" ");
 
     public LiveView() {
         setLayout(new BorderLayout());
@@ -24,10 +26,11 @@ public class LiveView extends JPanel {
         try {
             server = new CashServer(CashServer.PORT);
         } catch (IOException e) {
-            JLabel error = new JLabel("Kasa sunucusu başlatılamadı. Port " + CashServer.PORT
+            showError("Kasa sunucusu başlatılamadı. Port " + CashServer.PORT
                     + " başka bir program tarafından kullanılıyor olabilir. (" + e.getMessage() + ")");
-            error.setForeground(Color.RED);
-            add(error, BorderLayout.NORTH);
+            return;
+        } catch (SQLException e) {
+            showError("Kasa sunucusu başlatılamadı: veritabanı okunamadı. (" + e.getMessage() + ")");
             return;
         }
         server.start();
@@ -35,10 +38,11 @@ public class LiveView extends JPanel {
         JPanel table = new JPanel(new GridLayout(7, 1, 0, 6));
         table.add(PumpRow.createHeader());
         for (int i = 1; i <= 6; i++) {
-            rows[i] = new PumpRow(i);
+            rows[i] = new PumpRow(server.getPump(i), messageLabel);
             table.add(rows[i]);
         }
         add(table, BorderLayout.NORTH);
+        add(messageLabel, BorderLayout.SOUTH);
         refresh();
 
         // Swing Timer, Swing thread'inde çalışır; ekranı buradan güncellemek güvenli.
@@ -49,7 +53,13 @@ public class LiveView extends JPanel {
 
     private void refresh() {
         for (int i = 1; i <= 6; i++) {
-            rows[i].refresh(server.getPump(i));
+            rows[i].refresh();
         }
+    }
+
+    private void showError(String text) {
+        JLabel error = new JLabel(text);
+        error.setForeground(Color.RED);
+        add(error, BorderLayout.NORTH);
     }
 }

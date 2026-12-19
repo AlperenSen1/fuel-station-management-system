@@ -3,6 +3,7 @@ package station.live;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.sql.SQLException;
 
 /** Kasa sunucusu: pompaların bağlantılarını arka planda kabul eder. */
 public class CashServer extends Thread {
@@ -11,11 +12,13 @@ public class CashServer extends Thread {
     private final ServerSocket serverSocket;
     private final Pump[] pumps = new Pump[7]; // 1..6 kullanılır, 0 boş
 
-    public CashServer(int port) throws IOException {
-        serverSocket = new ServerSocket(port);
+    public CashServer(int port) throws IOException, SQLException {
         for (int i = 1; i <= 6; i++) {
             pumps[i] = new Pump(i);
+            // Program yeniden açıldıysa ödenmemiş satışlar ekrana geri gelsin.
+            pumps[i].loadUnpaidSale();
         }
+        serverSocket = new ServerSocket(port);
         setDaemon(true);
     }
 

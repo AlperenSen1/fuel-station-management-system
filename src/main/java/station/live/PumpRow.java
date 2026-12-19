@@ -1,15 +1,21 @@
 package station.live;
 
+import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.sql.SQLException;
+import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 
 /** Canlı ekranda bir pompanın satırı. */
 public class PumpRow extends JPanel {
-    private static final String[] TITLES = {"Pompa", "Durum", "Plaka", "Yakıt", "Litre", "Tutar", "İlerleme"};
+    private final Pump pump;
+    private final JLabel messageLabel; // ekranın altındaki mesaj satırı
 
     private final JLabel nameLabel = new JLabel();
     private final JLabel statusLabel = new JLabel();
@@ -18,39 +24,73 @@ public class PumpRow extends JPanel {
     private final JLabel litersLabel = new JLabel();
     private final JLabel amountLabel = new JLabel();
     private final JProgressBar bar = new JProgressBar(0, 100);
+    private final JButton cashButton = new JButton("Nakit");
+    private final JButton cardButton = new JButton("Kart");
 
-    public PumpRow(int number) {
-        setLayout(new GridLayout(1, TITLES.length, 8, 0));
+    public PumpRow(Pump pump, JLabel messageLabel) {
+        this.pump = pump;
+        this.messageLabel = messageLabel;
 
-        nameLabel.setText("Pompa " + number);
+        nameLabel.setText("Pompa " + pump.getNumber());
         nameLabel.setFont(nameLabel.getFont().deriveFont(Font.BOLD));
         statusLabel.setOpaque(true); // arka plan rengi görünsün
         statusLabel.setHorizontalAlignment(JLabel.CENTER);
         bar.setStringPainted(true);  // çubuğun üstünde yüzde yazsın
 
-        add(nameLabel);
-        add(statusLabel);
-        add(plateLabel);
-        add(fuelLabel);
-        add(litersLabel);
-        add(amountLabel);
-        add(bar);
+        cashButton.addActionListener(e -> pay("CASH"));
+        cardButton.addActionListener(e -> pay("CARD"));
+        JPanel buttons = new JPanel(new GridLayout(1, 2, 4, 0));
+        buttons.add(cashButton);
+        buttons.add(cardButton);
+
+        // Ortadaki 6 sütun eşit genişlikte
+        JPanel middle = new JPanel(new GridLayout(1, 6, 8, 0));
+        middle.add(statusLabel);
+        middle.add(plateLabel);
+        middle.add(fuelLabel);
+        middle.add(litersLabel);
+        middle.add(amountLabel);
+        middle.add(bar);
+
+        placeColumns(this, nameLabel, middle, buttons);
     }
 
-    /** Sütun başlıklarının satırı. */
+    /** Sütun başlıklarının satırı. Satırlarla aynı düzende kurulur ki sütunlar hizalı olsun. */
     public static JPanel createHeader() {
-        JPanel header = new JPanel(new GridLayout(1, TITLES.length, 8, 0));
-        for (String title : TITLES) {
-            JLabel label = new JLabel(title);
-            label.setFont(label.getFont().deriveFont(Font.BOLD));
-            header.add(label);
+        String[] titles = {"Durum", "Plaka", "Yakıt", "Litre", "Tutar", "İlerleme"};
+        JPanel middle = new JPanel(new GridLayout(1, 6, 8, 0));
+        for (String title : titles) {
+            middle.add(boldLabel(title));
         }
+        JPanel header = new JPanel();
+        placeColumns(header, boldLabel("Pompa"), middle, boldLabel("Ödeme"));
         return header;
     }
 
+    /**
+     * Satırı üçe böler: solda dar pompa adı, ortada 6 eşit sütun, sağda ödeme butonları.
+     * GridLayout bütün sütunlara eşit yer verdiği için dar pencerede "Nakit" yazısı
+     * kesiliyordu; butonlara sabit, daha geniş bir yer ayırıyoruz.
+     */
+    private static void placeColumns(JPanel row, JComponent left, JComponent middle, JComponent right) {
+        left.setPreferredSize(new Dimension(70, 26));
+        right.setPreferredSize(new Dimension(160, 26));
+        row.setLayout(new BorderLayout(8, 0));
+        row.add(left, BorderLayout.WEST);
+        row.add(middle, BorderLayout.CENTER);
+        row.add(right, BorderLayout.EAST);
+    }
+
+    private static JLabel boldLabel(String text) {
+        JLabel label = new JLabel(text);
+        label.setFont(label.getFont().deriveFont(Font.BOLD));
+        return label;
+    }
+
     /** Pompanın güncel bilgilerini satıra yazar. Sadece Swing thread'inden çağrılır. */
-    public void refresh(Pump pump) {
+    public void refresh() {
         PumpStatus status;
+        boolean unpaid;
         String plate;
         String fuel;
         String mode;
@@ -60,6 +100,7 @@ public class PumpRow extends JPanel {
         // Pompa thread'i araya girip değeri değiştirmesin diye hepsini tek seferde oku.
         synchronized (pump) {
             status = pump.getStatus();
+            unpaid = pump.hasUnpaidSale();
             plate = pump.getPlate();
             fuel = pump.getFuel();
             mode = pump.getMode();
@@ -76,8 +117,9 @@ public class PumpRow extends JPanel {
             statusLabel.setForeground(Color.BLACK);
         }
 
-        boolean hasSale = status == PumpStatus.FILLING || status == PumpStatus.WAITING_PAYMENT;
-        if (hasSale && !plate.isEmpty()) {
+        // Süren dolum veya ödenmemiş satış varsa bilgileri göster.
+        // Pompa çevrimdışı ya da arızalı olsa bile ödenmemiş satış görünür.
+        if (status == PumpStatus.FILLING || unpaid) {
             plateLabel.setText(plate);
             fuelLabel.setText(fuelName(fuel));
             litersLabel.setText(String.format("%.2f L", ml / 1000.0));
@@ -96,6 +138,35 @@ public class PumpRow extends JPanel {
         } else {
             bar.setVisible(false); // full modda ve dolum yokken çubuk yok
         }
+
+        // Ödeme butonları sadece ödenecek satış varken basılabilir.
+        cashButton.setEnabled(unpaid);
+        cardButton.setEnabled(unpaid);
+    }
+
+    /** Nakit veya Kart butonuna basıldı. */
+    private void pay(String payment) {
+        int amountKurus = pump.getAmountKurus();
+        String name = "Pompa " + pump.getNumber();
+        try {
+            if (pump.pay(payment)) {
+                String type;
+                if (payment.equals("CASH")) {
+                    type = "nakit";
+                } else {
+                    type = "kart ile";
+                }
+                messageLabel.setForeground(Color.BLACK);
+                messageLabel.setText(name + ": " + String.format("%.2f TL", amountKurus / 100.0) + " " + type + " ödendi.");
+            } else {
+                messageLabel.setForeground(Color.RED);
+                messageLabel.setText(name + ": ödenecek satış yok, bu satış zaten ödenmiş olabilir.");
+            }
+        } catch (SQLException e) {
+            messageLabel.setForeground(Color.RED);
+            messageLabel.setText(name + ": ödeme kaydedilemedi, tekrar deneyin. (" + e.getMessage() + ")");
+        }
+        refresh();
     }
 
     /** Hedefli dolumda yüzde (0-100). Full modda veya hedef yoksa -1. */
