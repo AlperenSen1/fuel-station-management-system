@@ -101,12 +101,21 @@ public class PlateView extends JPanel {
         earnedLabel.setText(Money.format(b.earnedKurus()));
         usedLabel.setText(Money.format(b.usedKurus()));
         balanceLabel.setText(Money.format(b.balanceKurus()));
-        nextLabel.setText(liters(b.mlToNextStep()) + " daha");
+        nextLabel.setText(litersUp(b.mlToNextStep()) + " daha");
     }
 
-    /** 37412 ml → "37,41 L". Aşağı yuvarlar; 99,999 L asla "100,00 L" görünmez. */
-    private static String liters(long ml) {
-        return ml / 1000 + "," + String.format(Locale.ROOT, "%02d", ml % 1000 / 10) + " L";
+    /** Dolan litre: 37412 ml → "37,41 L". Aşağı yuvarlar; 99,999 L asla "100,00 L" görünmez. */
+    static String liters(long ml) {
+        return centiliters(ml / 10);
+    }
+
+    /** Gereken litre: 62588 ml → "62,59 L". Yukarı yuvarlar; 1 ml eksik asla "0,00 L" görünmez. */
+    static String litersUp(long ml) {
+        return centiliters((ml + 9) / 10);
+    }
+
+    private static String centiliters(long cl) {
+        return cl / 100 + "," + String.format(Locale.ROOT, "%02d", cl % 100) + " L";
     }
 
     private static void addRow(JPanel form, int row, String label, JLabel value) {
