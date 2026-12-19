@@ -76,6 +76,18 @@ class ProductStoreTest {
         assertEquals(3, find(5).stock());
     }
 
+    @Test
+    void stockCannotPassIntLimit() throws SQLException {
+        // Su'da 100 var; 100 + MAX_VALUE eskiden veritabanına yazılıyor, ekranda negatif görünüyordu.
+        assertThrows(IllegalArgumentException.class, () -> ProductStore.addStock(1, Integer.MAX_VALUE));
+        assertEquals(100, find(1).stock());
+
+        ProductStore.addStock(1, Integer.MAX_VALUE - 100);
+        assertEquals(Integer.MAX_VALUE, find(1).stock());
+        assertThrows(IllegalArgumentException.class, () -> ProductStore.addStock(1, 1));
+        assertEquals(Integer.MAX_VALUE, find(1).stock());
+    }
+
     private static Product find(long id) throws SQLException {
         return ProductStore.all().stream().filter(p -> p.id() == id).findFirst().orElseThrow();
     }

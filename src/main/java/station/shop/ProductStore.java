@@ -64,16 +64,30 @@ public final class ProductStore {
         }
     }
 
+    /** Stok Product.stock (int) sınırını aşamaz; aşsaydı ekranda negatif görünürdü. */
     public static void addStock(long id, int qty) throws SQLException {
         if (qty <= 0) {
             throw new IllegalArgumentException("Stok girişi en az 1 adet olmalı.");
         }
-        try (Connection c = Db.connect();
-             PreparedStatement s = c.prepareStatement("UPDATE product SET stock = stock + ? WHERE id = ?")) {
-            s.setInt(1, qty);
-            s.setLong(2, id);
-            if (s.executeUpdate() == 0) {
-                throw new IllegalArgumentException("Ürün bulunamadı.");
+        try (Connection c = Db.connect()) {
+            long stock;
+            try (PreparedStatement s = c.prepareStatement("SELECT stock FROM product WHERE id = ?")) {
+                s.setLong(1, id);
+                try (ResultSet r = s.executeQuery()) {
+                    if (!r.next()) {
+                        throw new IllegalArgumentException("Ürün bulunamadı.");
+                    }
+                    stock = r.getLong(1);
+                }
+            }
+            if (stock + qty > Integer.MAX_VALUE) {
+                throw new IllegalArgumentException("Stok en fazla " + Integer.MAX_VALUE + " adet olabilir (şu an "
+                        + stock + ").");
+            }
+            try (PreparedStatement s = c.prepareStatement("UPDATE product SET stock = stock + ? WHERE id = ?")) {
+                s.setInt(1, qty);
+                s.setLong(2, id);
+                s.executeUpdate();
             }
         }
     }
