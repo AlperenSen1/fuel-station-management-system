@@ -13,8 +13,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class CheckoutTest {
-    // seed.sql ürünleri: 1 Su 10 TL (100), 2 Kola 45 TL (40), 3 Çikolata 25 TL (60),
-    // 4 Cam Suyu 120 TL (25), 5 Motor Yağı 450 TL (3). 34ABC123'ün bakiyesi 2000 TL.
+    // Sample products: 1 water 10 TL (100), 2 cola 45 TL (40), 3 chocolate 25 TL (60),
+    // 4 washer fluid 120 TL (25), 5 motor oil 450 TL (3). 34ABC123 has a 2000 TL balance.
     @TempDir
     Path dir;
 

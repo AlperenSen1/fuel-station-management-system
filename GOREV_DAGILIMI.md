@@ -17,13 +17,12 @@ Kimse kimsenin kodunu çağırmaz. Parçalar yalnızca aşağıdaki **veritaban�
 Aşağıdakiler **üçü de onaylamadan değiştirilmez.** JDK 17 veya üstü ve Maven gerekir.
 
 - `pom.xml` (tüm bağımlılıklar)
-- `schema.sql` (bölüm 1.2) ve `seed.sql` (bölüm 1.4)
+- Tablolar (bölüm 1.2) ve örnek veri (bölüm 1.4): `Db.java` içinde `SCHEMA_SQL` ve `SAMPLE_DATA_SQL`
 - `Db.java`: `connect()` ve `init()` (tabloları oluşturur, veritabanı boşsa örnek veriyi yükler). Veritabanı yolu `-Dstation.db=...` ile değişir; sıfırlamak için `station.db` silinir.
 - `CashierApp.java`: üstte `TankWarningBar`, altta sekmeler: `LiveView`, `PriceView`, `ShopView`, `PlateView`, `TankView`, `ReportView`
 - Bu 7 sınıfın **boş hâli** (her biri `extends JPanel`). Böylece kasa programı ilk günden açılır.
 
 ```
-src/main/resources/            schema.sql, seed.sql        (ortak)
 src/main/java/station/common/  Db.java                     (ortak)
 src/main/java/station/app/     CashierApp.java             (ortak)
 src/main/java/station/pump/    pompa programı              (AlperenSen1)
@@ -59,7 +58,7 @@ mvn compile exec:java
 - Arayüz **Java Swing** ile elle yazılır. **JavaFX kullanılmaz**, designer kullanımı sınırlı tutulur.
 - Ekranlar veriyi butonla veya 2 saniyede bir (`javax.swing.Timer`) yeniler.
 
-### 1.2 Veritabanı (`schema.sql`)
+### 1.2 Veritabanı (`Db.java` → `SCHEMA_SQL`)
 
 ```sql
 CREATE TABLE IF NOT EXISTS fuel_price (
@@ -125,7 +124,7 @@ Tank seviyesi ve indirim bakiyesi **saklanmaz, hesaplanır**:
 - Kasa `UNLOCK`'u şu durumlarda yollar: `HELLO` geldi ve o pompada ödenmemiş satış yok; veya ödeme alındı.
 - Dolum sırasında arıza olursa pompa önce `DONE`, sonra `FAULT` yollar.
 
-### 1.4 Örnek veri (`seed.sql`)
+### 1.4 Örnek veri (`Db.java` → `SAMPLE_DATA_SQL`)
 Herkes başkasını beklemeden bununla test eder:
 - 3 yakıt fiyatı; 3 tank, her birine 10.000 L açılış dolumu
 - 5 ürün (biri eşik altında)
@@ -137,7 +136,7 @@ Herkes başkasını beklemeden bununla test eder:
 
 ## 2. AlperenSen1 – Pompa Programı, Tanklar, Rapor
 
-**Bağımsız test:** Pompa için testte küçük bir sahte kasa sunucusu yaz. Tank ve rapor için `seed.sql` kullan.
+**Bağımsız test:** Pompa için testte küçük bir sahte kasa sunucusu yaz. Tank ve rapor için örnek veriyi kullan.
 
 1. **Pompa programı:** `PumpApp` pompa numarasını (1–6) argüman alır, kasaya bağlanır, `HELLO` yollar. Bağlantı yoksa veya koparsa dolumu durdurur ve 2 saniyede bir yeniden dener.
 2. **Konsol girişi:** Plaka, yakıt türü, mod (TL / litre / full) sorulur. Geçersiz girişte tekrar sorulur. Arıza ve onarım komutları ekle.
@@ -169,7 +168,7 @@ mvn compile exec:java "-Dexec.mainClass=station.pump.PumpApp" "-Dexec.args=1"
 
 ## 4. Melih-Kabukcu – Market, Plaka Takibi, İndirim
 
-**Bağımsız test:** `seed.sql` içindeki yakıt satışlarını kullan; pompa veya sunucu gerekmez.
+**Bağımsız test:** Örnek verideki yakıt satışlarını kullan; pompa veya sunucu gerekmez.
 
 1. **Ürün yönetimi (`ShopView`):** Ürün ekle ve düzenle (ad, fiyat, eşik). Geçersiz değerleri reddet.
 2. **Stok:** Stok girişi yap. Eşiğin altındaki ürünleri uyarıyla göster.

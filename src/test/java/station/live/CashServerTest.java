@@ -50,7 +50,7 @@ class CashServerTest {
 
     @Test
     void helloKeepsPumpLockedWhenSaleIsUnpaid() throws Exception {
-        // seed.sql: pompa 2'de ödenmemiş satış var, UNLOCK gelmemeli
+        // Sample data: pump 2 has an unpaid sale, so no UNLOCK may arrive.
         FakePump p2 = new FakePump(server.getPort());
         p2.send("{\"type\":\"HELLO\",\"pump\":2}");
         waitForStatus(2, PumpStatus.WAITING_PAYMENT);
@@ -170,7 +170,7 @@ class CashServerTest {
 
     @Test
     void offlinePumpCanBePaid() throws Exception {
-        // seed.sql: pompa 2 bağlı değil ama ödenmemiş satışı var; sunucu açılınca yüklenmiş olmalı
+        // Sample data: pump 2 is offline but has an unpaid sale, loaded when the server starts.
         Pump pump2 = server.getPump(2);
         assertEquals(PumpStatus.OFFLINE, pump2.getStatus());
         assertTrue(pump2.hasUnpaidSale());
