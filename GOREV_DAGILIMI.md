@@ -1,6 +1,6 @@
 # Akaryakıt İstasyonu Yönetim Sistemi – Görev Dağılımı
 
-1 kasa programı (Swing) + 6 pompa programı (konsol). Java 17, Swing, Maven, JUnit 5, SQLite (JDBC), Gson.
+1 kasa programı (Swing) + 6 pompa programı (konsol). Java 17, Swing, Eclipse, JUnit 5, SQLite (JDBC), Gson.
 
 | Kişi | Alan | Adım |
 |---|---|---|
@@ -14,37 +14,33 @@ Kimse kimsenin kodunu çağırmaz. Parçalar yalnızca aşağıdaki **veritaban�
 
 ## 0. Ortak İskelet (depoda hazır)
 
-Aşağıdakiler **üçü de onaylamadan değiştirilmez.** JDK 17 veya üstü ve Maven gerekir.
+Aşağıdakiler **üçü de onaylamadan değiştirilmez.** JDK 17 veya üstü ve Eclipse gerekir.
 
-- `pom.xml` (tüm bağımlılıklar)
+- `.project`, `.classpath` (Eclipse ayarları) ve `lib/` (SQLite sürücüsü, Gson)
 - Tablolar (bölüm 1.2) ve örnek veri (bölüm 1.4): `Db.java` içinde `SCHEMA_SQL` ve `SAMPLE_DATA_SQL`
 - `Db.java`: `connect()` ve `init()` (tabloları oluşturur, veritabanı boşsa örnek veriyi yükler). Veritabanı yolu `-Dstation.db=...` ile değişir; sıfırlamak için `station.db` silinir.
 - `CashierApp.java`: üstte `TankWarningBar`, altta sekmeler: `LiveView`, `PriceView`, `ShopView`, `PlateView`, `TankView`, `ReportView`
 - Bu 7 sınıfın **boş hâli** (her biri `extends JPanel`). Böylece kasa programı ilk günden açılır.
 
 ```
-src/main/java/station/common/  Db.java                     (ortak)
-src/main/java/station/app/     CashierApp.java             (ortak)
-src/main/java/station/pump/    pompa programı              (AlperenSen1)
-src/main/java/station/tank/    TankView, TankWarningBar    (AlperenSen1)
-src/main/java/station/report/  ReportView                  (AlperenSen1)
-src/main/java/station/live/    LiveView, sunucu            (Ayberk330)
-src/main/java/station/price/   PriceView                   (Ayberk330)
-src/main/java/station/shop/    ShopView, indirim hesabı    (Melih-Kabukcu)
-src/main/java/station/plate/   PlateView                   (Melih-Kabukcu)
+src/station/common/  Db.java                     (ortak)
+src/station/app/     CashierApp.java             (ortak)
+src/station/pump/    pompa programı              (AlperenSen1)
+src/station/tank/    TankView, TankWarningBar    (AlperenSen1)
+src/station/report/  ReportView                  (AlperenSen1)
+src/station/live/    LiveView, sunucu            (Ayberk330)
+src/station/price/   PriceView                   (Ayberk330)
+src/station/shop/    ShopView, indirim hesabı    (Melih-Kabukcu)
+src/station/plate/   PlateView                   (Melih-Kabukcu)
 ```
 
-Testler `src/test/java` altında aynı paket sahipliğiyle durur. Herkes kendi dalında çalışır; `main`'e yalnızca `mvn test` geçen kod birleştirilir.
+Testler `test/station/` altında aynı paket sahipliğiyle durur. Herkes kendi dalında çalışır; `main`'e yalnızca bütün JUnit testleri geçen kod birleştirilir.
 
-Testleri çalıştırma ve kasa programını açma:
+Eclipse'te:
 
-```powershell
-mvn test
-```
-
-```powershell
-mvn compile exec:java
-```
+- **Projeyi açma:** File → Import → General → Existing Projects into Workspace → depo klasörünü seç → Finish
+- **Kasa programı:** `CashierApp.java` → sağ tık → Run As → Java Application
+- **Testler:** `test` klasörü → sağ tık → Run As → JUnit Test
 
 ## 1. Ortak Sözleşme
 
@@ -148,9 +144,7 @@ Herkes başkasını beklemeden bununla test eder:
 
 **Bitti sayılır:** 6 pompa ayrı terminalde sahte sunucuya bağlanıp dolum yapıyor; tank ve rapor ekranları örnek veriyle doğru.
 
-```powershell
-mvn compile exec:java "-Dexec.mainClass=station.pump.PumpApp" "-Dexec.args=1"
-```
+Eclipse'te çalıştırma: `PumpApp.java` → Run As → Run Configurations → Arguments → Program arguments alanına pompa numarasını (`1`–`6`) yaz.
 
 ## 3. Ayberk330 – Kasa Sunucusu, Canlı Ekran, Ödeme, Fiyat
 
