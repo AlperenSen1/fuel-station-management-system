@@ -8,6 +8,7 @@ import java.sql.Types;
 import java.time.YearMonth;
 import station.common.Db;
 
+// Written by: Melih Kabukcu
 /** Completes a shop sale: sale, items, stock and discount in one transaction. */
 public final class Checkout {
     private Checkout() {

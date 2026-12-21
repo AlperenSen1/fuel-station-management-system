@@ -10,6 +10,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
+// Written by: Emre Ayberk Koçaslan
 /**
  * Pumps tab: live state of the 6 pumps and the payment buttons.
  * Also starts the cashier server, so CashierApp stays unchanged.

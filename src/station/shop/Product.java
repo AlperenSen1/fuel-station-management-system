@@ -1,5 +1,6 @@
 package station.shop;
 
+// Written by: Melih Kabukcu
 /** A row of the product table. The price is in kurus. */
 public record Product(long id, String name, long priceKurus, int stock, int minStock) {
 

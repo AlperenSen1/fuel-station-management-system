@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+// Written by: Melih Kabukcu
 class CheckoutTest {
     // Sample products: 1 water 10 TL (100), 2 cola 45 TL (40), 3 chocolate 25 TL (60),
     // 4 washer fluid 120 TL (25), 5 motor oil 450 TL (3). 34ABC123 has a 2000 TL balance.

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 import station.common.Db;
 import station.price.PriceDb;
 
+// Written by: Emre Ayberk Koçaslan
 class CashServerTest {
     private static final String UNLOCK = "{\"type\":\"UNLOCK\"}";
 

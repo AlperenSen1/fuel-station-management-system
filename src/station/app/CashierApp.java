@@ -14,6 +14,7 @@ import station.shop.ShopView;
 import station.tank.TankView;
 import station.tank.TankWarningBar;
 
+// Written by: Alperen Sen
 public class CashierApp {
     public static void main(String[] args) throws SQLException {
         Db.init();

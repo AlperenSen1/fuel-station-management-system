@@ -6,6 +6,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import org.sqlite.SQLiteConfig;
 
+// Written by: Alperen Sen
 public final class Db {
     private static final String SCHEMA_SQL = """
             CREATE TABLE IF NOT EXISTS fuel_price (

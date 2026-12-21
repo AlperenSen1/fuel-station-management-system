@@ -5,6 +5,7 @@ import javax.swing.*;
 import java.awt.Color;
 import station.common.Db;
 
+// Written by: Alperen Sen
 public class TankWarningBar {
     // The bar shown at the top of the cashier window.
     private JPanel panel = new JPanel();

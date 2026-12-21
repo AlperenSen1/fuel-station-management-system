@@ -16,6 +16,7 @@ import java.sql.SQLException;
 import station.common.Db;
 import station.price.PriceDb;
 
+// Written by: Emre Ayberk Koçaslan
 /** One pump's connection. Each pump has its own thread. */
 public class PumpConnection extends Thread {
     private final CashServer server;

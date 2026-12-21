@@ -35,6 +35,7 @@ import javax.swing.event.DocumentListener;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
 
+// Written by: Melih Kabukcu
 /** Shop tab: products on the left (add, edit, stock), basket, discount and payment on the right. */
 public class ShopView extends JPanel {
     private static final Color LOW_STOCK_ROW = new Color(0xFF, 0xD6, 0xD6);

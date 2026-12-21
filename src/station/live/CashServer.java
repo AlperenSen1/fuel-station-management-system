@@ -5,6 +5,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.sql.SQLException;
 
+// Written by: Emre Ayberk Koçaslan
 /** Cashier server: accepts pump connections in the background. */
 public class CashServer extends Thread {
     public static final int PORT = 5000;

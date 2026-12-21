@@ -1,5 +1,6 @@
 package station.live;
 
+// Written by: Emre Ayberk Koçaslan
 /** A pump's state as seen by the cashier. */
 public enum PumpStatus {
     OFFLINE,          // no connection

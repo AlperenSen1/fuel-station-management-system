@@ -8,6 +8,7 @@ import java.io.PrintWriter;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 
+// Written by: Emre Ayberk Koçaslan
 /** Fake pump for tests: sends JSON lines to the cashier and reads the replies. */
 class FakePump {
     private final Socket socket;

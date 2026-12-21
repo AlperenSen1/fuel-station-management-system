@@ -12,6 +12,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
+// Written by: Emre Ayberk Koçaslan
 /** Prices tab: shows and updates the 3 fuel prices. */
 public class PriceView extends JPanel {
     private static final String[] FUELS = {"GASOLINE95", "DIESEL", "LPG"};

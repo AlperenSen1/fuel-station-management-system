@@ -3,6 +3,7 @@ package station.live;
 import java.sql.SQLException;
 import java.util.Locale;
 
+// Written by: Emre Ayberk Koçaslan
 /**
  * Everything the cashier knows about one pump.
  * The pump's own thread changes it and the screen reads it,

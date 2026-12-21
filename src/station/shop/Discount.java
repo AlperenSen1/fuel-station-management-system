@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.time.YearMonth;
 import station.common.Db;
 
+// Written by: Melih Kabukcu
 /**
  * Shop discount: every full 100 L a plate pays for in a month earns 1000 TL.
  * The balance is calculated from fuel_sale and shop_sale; a new month starts from zero.

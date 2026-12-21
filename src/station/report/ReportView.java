@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import javax.swing.*;
 import station.common.Db;
 
+// Written by: Alperen Sen
 public class ReportView {
     private JPanel panel = new JPanel();
     // The day to report, filled with today; 10 is the box width (2026-12-22 has 10 characters).

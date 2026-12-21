@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.Socket;
 
+// Written by: Alperen Sen
 public class PumpApp {
     private static final String CASHIER_HOST = "localhost";
     private static final int CASHIER_PORT = 5000;

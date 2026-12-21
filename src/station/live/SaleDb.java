@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import station.common.Db;
 
+// Written by: Emre Ayberk Koçaslan
 /** Reads and writes fuel sales (fuel_sale table). */
 public class SaleDb {
 

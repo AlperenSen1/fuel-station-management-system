@@ -12,6 +12,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 
+// Written by: Emre Ayberk Koçaslan
 /** One pump's row on the live screen. */
 public class PumpRow extends JPanel {
     private final Pump pump;

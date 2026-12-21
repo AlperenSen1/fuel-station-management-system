@@ -4,6 +4,7 @@ import java.sql.*;
 import javax.swing.*;
 import station.common.Db;
 
+// Written by: Alperen Sen
 public class TankView {
     // The panel shown in the cashier tab.
     private JPanel panel = new JPanel();

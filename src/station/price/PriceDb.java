@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import station.common.Db;
 
+// Written by: Emre Ayberk Koçaslan
 /** Reads and updates fuel prices in the database. */
 public class PriceDb {
 

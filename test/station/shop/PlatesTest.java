@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.Locale;
 import org.junit.jupiter.api.Test;
 
+// Written by: Melih Kabukcu
 class PlatesTest {
 
     @Test
