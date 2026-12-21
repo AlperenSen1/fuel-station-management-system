@@ -31,7 +31,7 @@ public class CashierApp {
 
         JFrame frame = new JFrame("Akaryakıt İstasyonu");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.add(new TankWarningBar(), BorderLayout.NORTH);
+        frame.add(new TankWarningBar().getPanel(), BorderLayout.NORTH);
         frame.add(tabs, BorderLayout.CENTER);
         frame.setSize(1000, 650);
         frame.setLocationRelativeTo(null);
