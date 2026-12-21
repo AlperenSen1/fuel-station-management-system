@@ -18,12 +18,12 @@ class DbTest {
 
     @AfterEach
     void reset() {
-        System.clearProperty("station.db");
+        System.clearProperty("testFile");
     }
 
     @Test
     void initCreatesTablesAndSeedsOnlyOnce() throws SQLException {
-        System.setProperty("station.db", dir.resolve("test.db").toString());
+        System.setProperty("testFile", dir.resolve("test.db").toString());
         Db.init();
         Db.init();
 

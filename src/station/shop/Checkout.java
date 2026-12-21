@@ -40,8 +40,6 @@ public final class Checkout {
         long total = cart.totalKurus();
 
         try (Connection c = Db.connect()) {
-            // Db.connect() is IMMEDIATE: the write lock is taken when the transaction starts, so no other
-            // write can happen after the balance is read.
             c.setAutoCommit(false);
             try {
                 long discount = 0;

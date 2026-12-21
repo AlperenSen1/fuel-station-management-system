@@ -27,7 +27,7 @@ class CashServerTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        System.setProperty("station.db", dir.resolve("test.db").toString());
+        System.setProperty("testFile", dir.resolve("test.db").toString());
         Db.init();
         server = new CashServer(0); // 0 = pick a free port
         server.start();
@@ -36,7 +36,7 @@ class CashServerTest {
     @AfterEach
     void tearDown() throws Exception {
         server.close();
-        System.clearProperty("station.db");
+        System.clearProperty("testFile");
     }
 
     @Test

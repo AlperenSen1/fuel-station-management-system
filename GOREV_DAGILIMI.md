@@ -18,7 +18,7 @@ Aşağıdakiler **üçü de onaylamadan değiştirilmez.** JDK 17 veya üstü ve
 
 - `.project`, `.classpath` (Eclipse ayarları) ve `lib/` (SQLite sürücüsü, Gson)
 - Tablolar (bölüm 1.2) ve örnek veri (bölüm 1.4): `Db.java` içinde `SCHEMA_SQL` ve `SAMPLE_DATA_SQL`
-- `Db.java`: `connect()` ve `init()` (tabloları oluşturur, veritabanı boşsa örnek veriyi yükler). Veritabanı yolu `-Dstation.db=...` ile değişir; sıfırlamak için `station.db` silinir.
+- `Db.java`: `connect()` ve `init()` (tabloları oluşturur, veritabanı boşsa örnek veriyi yükler). Veritabanı yolu `-DtestFile=...` ile değişir; sıfırlamak için `station.db` silinir.
 - `CashierApp.java`: üstte `TankWarningBar`, altta sekmeler: `LiveView`, `PriceView`, `ShopView`, `PlateView`, `TankView`, `ReportView`
 - Bu 7 sınıfın **boş hâli** (her biri `extends JPanel`). Böylece kasa programı ilk günden açılır.
 

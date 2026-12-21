@@ -1,36 +1,33 @@
+// Written by: Alperen Sen
 package station.report;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import java.nio.file.Path;
+import java.io.File;
 import javax.swing.*;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import station.common.Db;
 
-// Written by: Alperen Sen
 class ReportViewTest {
-    // A temporary folder, so the real database is not touched.
-    @TempDir
-    Path folder;
 
-    // The sample data has 250 L of diesel sold today.
-    @Test
-    void todaysReportShowsSoldDiesel() throws Exception {
-        // Use a database file inside the temporary folder.
-        System.setProperty("station.db", folder.resolve("test.db").toString());
-        // Create the tables and the sample data.
+    // Runs before every test: start with a clean test database, not the real one.
+    @BeforeEach
+    void prepareCleanDatabase() throws Exception {
+        new File("test.db").delete();
+        System.setProperty("testFile", "test.db");
         Db.init();
+    }
 
-        // Build the report screen without opening a window.
-        JPanel panel = new ReportView().getPanel();
-        // Components 0 and 1 are the "Day" label and the day box.
-        JButton showButton = (JButton) panel.getComponent(2); // "Show report" button
-        JTextArea reportArea = (JTextArea) panel.getComponent(3); // the report text
+    @Test
+    void todaysReportShowsSoldDiesel() {
+        ReportView view = new ReportView();
+        JButton showButton = (JButton) view.getPanel().getComponent(2);
+        JTextArea reportArea = (JTextArea) view.getPanel().getComponent(3);
 
-        // The day box already holds today, so just press the button.
+        // doClick presses the button from code, as if the user clicked it.
         showButton.doClick();
 
-        // The report must list the diesel sold today.
+        // Sample data: 250 L of diesel sold today.
         assertTrue(reportArea.getText().contains("DIESEL sold: 250.0 L"));
     }
 }

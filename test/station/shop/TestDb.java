@@ -14,12 +14,12 @@ final class TestDb {
     }
 
     static void open(Path dir) throws SQLException {
-        System.setProperty("station.db", dir.resolve("test.db").toString());
+        System.setProperty("testFile", dir.resolve("test.db").toString());
         Db.init();
     }
 
     static void close() {
-        System.clearProperty("station.db");
+        System.clearProperty("testFile");
     }
 
     static void exec(String sql) throws SQLException {

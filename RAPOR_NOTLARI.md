@@ -25,3 +25,11 @@
 **Not handled.** The tank level drops only when a fill is finished. If two pumps ask for the last fuel in the same tank at the same time, both are allowed to fill, and the calculated level can fall below zero.
 
 **Reason.** Preventing it would require reserving fuel for each fill in progress, which we did not implement.
+
+## Limitation: a shop sale can fail when the database is busy
+
+**Not handled.** The database connection is opened the way it was shown in the course, without extra settings. If a shop sale is made at the same moment a pump fill is being saved, the shop sale can rarely fail with a "database is busy" error. Pressing the button again succeeds, and no wrong data is written.
+
+## Running the tests
+
+Close the cashier program before running the tests. `PumpAppTest` listens on port 5000, the same port as the cashier program, so it cannot run while the cashier is open.

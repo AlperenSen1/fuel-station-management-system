@@ -4,7 +4,7 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import org.sqlite.SQLiteConfig;
+import org.sqlite.SQLiteDataSource;
 
 // Written by: Alperen Sen
 public final class Db {
@@ -92,14 +92,20 @@ public final class Db {
     private Db() {
     }
 
-    /** New connection; the caller closes it. Database path: -Dstation.db=... (default station.db). */
-    public static Connection connect() throws SQLException {
-        SQLiteConfig config = new SQLiteConfig();
-        config.setBusyTimeout(5000);
-        config.enforceForeignKeys(true);
-        // IMMEDIATE: a deferred read-then-write transaction fails with SQLITE_BUSY without waiting.
-        config.setTransactionMode(SQLiteConfig.TransactionMode.IMMEDIATE);
-        return config.createConnection("jdbc:sqlite:" + System.getProperty("station.db", "station.db"));
+    /** New connection; the caller closes it. Database path: -DtestFile=... (default station.db). */
+    public static Connection connect() {
+        Connection conn = null;
+        try {
+            SQLiteDataSource ds = new SQLiteDataSource();
+            // getProperty returns the value of the first name; if it is not set, it returns the second.
+            // testFile is null unless a test sets it, so the program connects to station.db.
+            ds.setUrl("jdbc:sqlite:" + System.getProperty("testFile", "station.db"));
+            conn = ds.getConnection();
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.exit(0);
+        }
+        return conn;
     }
 
     /** Creates the tables and loads the sample data into an empty database. */

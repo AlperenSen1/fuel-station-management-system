@@ -18,13 +18,13 @@ class PriceDbTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        System.setProperty("station.db", dir.resolve("test.db").toString());
+        System.setProperty("testFile", dir.resolve("test.db").toString());
         Db.init();
     }
 
     @AfterEach
     void tearDown() {
-        System.clearProperty("station.db");
+        System.clearProperty("testFile");
     }
 
     @Test
