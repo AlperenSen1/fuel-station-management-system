@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-// Written by: Melih Kabukcu
+// Written by: Melih Kabukçu
 class PlateViewTest {
 
     @Test

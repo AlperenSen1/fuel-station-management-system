@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import station.common.Db;
 
-// Written by: Melih Kabukcu
+// Written by: Melih Kabukçu
 class DiscountTest {
     private static final String LAST_MONTH = "datetime('now','localtime','start of month','-1 day')";
 

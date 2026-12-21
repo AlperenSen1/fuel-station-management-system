@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import station.common.Db;
 
-// Written by: Melih Kabukcu
+// Written by: Melih Kabukçu
 /** Adds and edits products and receives stock. Invalid values are rejected. */
 public final class ProductStore {
     private ProductStore() {

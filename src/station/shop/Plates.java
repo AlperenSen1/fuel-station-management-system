@@ -2,7 +2,7 @@ package station.shop;
 
 import java.util.Locale;
 
-// Written by: Melih Kabukcu
+// Written by: Melih Kabukçu
 public final class Plates {
     private Plates() {
     }

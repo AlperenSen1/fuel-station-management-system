@@ -4,7 +4,7 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-// Written by: Melih Kabukcu
+// Written by: Melih Kabukçu
 /** Converts between kurus and the TL text on screen, without thousands separators: 1234,50 TL. */
 public final class Money {
     // At most 9 lira digits (no overflow), comma or dot, at most 2 kurus digits.

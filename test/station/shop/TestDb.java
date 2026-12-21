@@ -7,7 +7,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import station.common.Db;
 
-// Written by: Melih Kabukcu
+// Written by: Melih Kabukçu
 /** A temporary database with the sample data, fresh for every test. */
 final class TestDb {
     private TestDb() {

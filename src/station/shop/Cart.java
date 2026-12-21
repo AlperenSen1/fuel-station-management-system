@@ -4,7 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-// Written by: Melih Kabukcu
+// Written by: Melih Kabukçu
 /** The shop basket. Does not touch the database; Checkout records the sale. */
 public class Cart {
 

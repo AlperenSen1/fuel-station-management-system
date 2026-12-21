@@ -19,7 +19,7 @@ import station.shop.Discount;
 import station.shop.Money;
 import station.shop.Plates;
 
-// Written by: Melih Kabukcu
+// Written by: Melih Kabukçu
 /** Plate query: this month's liters, used discount and remaining shop balance. */
 public class PlateView extends JPanel {
     private static final Locale MONTH_LOCALE = Locale.ENGLISH;
