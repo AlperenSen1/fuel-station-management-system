@@ -9,7 +9,11 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import station.common.Db;
 import station.price.PriceDb;
 
 /** Bir pompanın bağlantısı. Her pompa için ayrı bir thread. */
@@ -117,6 +121,23 @@ public class PumpConnection extends Thread {
         answer.addProperty("type", "PRICE");
         answer.addProperty("fuel", fuel);
         answer.addProperty("priceKurus", price);
+        // Lets the pump cap the fill at the fuel left in the tank.
+        answer.addProperty("availableMl", availableMl(fuel));
         send(answer.toString());
+    }
+
+    // Tank level = delivered minus sold, never below zero.
+    private int availableMl(String fuel) throws SQLException {
+        String sql = "SELECT (SELECT COALESCE(SUM(ml), 0) FROM tank_delivery WHERE fuel = ?)"
+                + " - (SELECT COALESCE(SUM(ml), 0) FROM fuel_sale WHERE fuel = ?)";
+        try (Connection connection = Db.connect();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, fuel);
+            statement.setString(2, fuel);
+            try (ResultSet result = statement.executeQuery()) {
+                result.next();
+                return Math.max(0, result.getInt(1));
+            }
+        }
     }
 }

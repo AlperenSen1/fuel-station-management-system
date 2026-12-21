@@ -108,17 +108,15 @@ Tank seviyesi ve indirim bakiyesi **saklanmaz, hesaplanır**:
 |---|---|---|
 | Pompa → Kasa | `{"type":"HELLO","pump":1}` | Bağlanınca |
 | Pompa → Kasa | `{"type":"PRICE_REQUEST","pump":1,"fuel":"DIESEL"}` | Dolumdan hemen önce |
-| Kasa → Pompa | `{"type":"PRICE","fuel":"DIESEL","priceKurus":4600}` | İsteğe cevap |
+| Kasa → Pompa | `{"type":"PRICE","fuel":"DIESEL","priceKurus":4600,"availableMl":25000}` | İsteğe cevap |
 | Pompa → Kasa | `{"type":"START","pump":1,"plate":"34ABC123","fuel":"DIESEL","priceKurus":4600,"mode":"LITERS","target":40000}` | Dolum başlarken |
 | Pompa → Kasa | `{"type":"PROGRESS","pump":1,"ml":500,"amountKurus":2300}` | Her 200 ms |
 | Pompa → Kasa | `{"type":"DONE","pump":1,"ml":40000,"amountKurus":184000}` | Dolum bitince |
-| Pompa → Kasa | `{"type":"FAULT","pump":1}` / `{"type":"FIXED","pump":1}` | Arıza / onarım |
 | Kasa → Pompa | `{"type":"UNLOCK"}` | Pompa yeni dolum yapabilir |
 
 - `mode`: `LITERS` (target = ml), `AMOUNT` (target = kuruş).
 - Pompa `HELLO` ve `DONE` sonrasında **kilitlidir**; `UNLOCK` gelmeden dolum başlatamaz.
 - Kasa `UNLOCK`'u şu durumlarda yollar: `HELLO` geldi ve o pompada ödenmemiş satış yok; veya ödeme alındı.
-- Dolum sırasında arıza olursa pompa önce `DONE`, sonra `FAULT` yollar.
 
 ### 1.4 Örnek veri (`Db.java` → `SAMPLE_DATA_SQL`)
 Herkes başkasını beklemeden bununla test eder:
@@ -135,7 +133,7 @@ Herkes başkasını beklemeden bununla test eder:
 **Bağımsız test:** Pompa için testte küçük bir sahte kasa sunucusu yaz. Tank ve rapor için örnek veriyi kullan.
 
 1. **Pompa programı:** `PumpApp` pompa numarasını (1–6) argüman alır, kasaya bağlanır, `HELLO` yollar. Bağlantı yoksa veya koparsa dolumu durdurur ve 2 saniyede bir yeniden dener.
-2. **Konsol girişi:** Plaka, yakıt türü, mod (TL / litre) sorulur. Geçersiz girişte tekrar sorulur. Arıza ve onarım komutları ekle.
+2. **Konsol girişi:** Plaka, yakıt türü, mod (TL / litre) sorulur. Geçersiz girişte tekrar sorulur.
 3. **Dolum simülasyonu:** Fiyatı iste ve dolum boyunca sabit tut. `START`, her 200 ms `PROGRESS`, sonunda `DONE` yolla. Tam hedefte dur. Tutar = `ml × fiyat / 1000` (yuvarlanır); TL modunda son tutar tam hedefe eşit olur.
 4. **Tank ekranı (`TankView`):** 3 tankın seviyesini göster. Tanker dolumu kaydet; 0, negatif veya kapasiteyi aşan miktarı reddet.
 5. **Tank uyarısı (`TankWarningBar`):** Seviye limitin altındaysa kırmızı uyarı göster, 2 saniyede bir yenile.

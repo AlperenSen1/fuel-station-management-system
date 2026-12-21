@@ -15,3 +15,13 @@
 **Not done.** The proposal included a "Full" mode that fills until the vehicle's tank is full. It was removed; a fill is started only with a target in liters or in TL.
 
 **Reason.** At a real pump a sensor detects that the vehicle's fuel tank is full and stops the flow. This environment has no vehicle or sensor, and we could not imitate that behaviour.
+
+## Limitation: no "out of service" pump state from the pump program
+
+**Not done.** The proposal listed "out of service" as a pump status. The pump program has no command to report a fault or a repair, so a pump never appears as out of service. A pump that is closed or disconnected is shown as offline.
+
+## Limitation: two pumps can draw the same remaining fuel
+
+**Not handled.** The tank level drops only when a fill is finished. If two pumps ask for the last fuel in the same tank at the same time, both are allowed to fill, and the calculated level can fall below zero.
+
+**Reason.** Preventing it would require reserving fuel for each fill in progress, which we did not implement.

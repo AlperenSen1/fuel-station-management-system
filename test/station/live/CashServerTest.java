@@ -58,7 +58,7 @@ class CashServerTest {
 
         // İlk gelen satır UNLOCK değil, fiyat cevabı olmalı
         p2.send("{\"type\":\"PRICE_REQUEST\",\"pump\":2,\"fuel\":\"LPG\"}");
-        assertEquals("{\"type\":\"PRICE\",\"fuel\":\"LPG\",\"priceKurus\":2500}", p2.read());
+        assertEquals("{\"type\":\"PRICE\",\"fuel\":\"LPG\",\"priceKurus\":2500,\"availableMl\":10000000}", p2.read());
         p2.close();
     }
 
@@ -67,7 +67,7 @@ class CashServerTest {
         FakePump p1 = helloPump(1);
         p1.send("{\"type\":\"PRICE_REQUEST\",\"pump\":1,\"fuel\":\"DIESEL\"}");
 
-        assertEquals("{\"type\":\"PRICE\",\"fuel\":\"DIESEL\",\"priceKurus\":4600}", p1.read());
+        assertEquals("{\"type\":\"PRICE\",\"fuel\":\"DIESEL\",\"priceKurus\":4600,\"availableMl\":9650000}", p1.read());
         p1.close();
     }
 
@@ -112,7 +112,7 @@ class CashServerTest {
         assertEquals(UNLOCK, p1.read()); // sunucu hâlâ çalışıyor
         p1.send("{\"type\":\"START\",\"pump\":1,\"plate\":\"35ABC35\",\"fuel\":\"BENZIN\",\"priceKurus\":4500,\"mode\":\"LITERS\",\"target\":1000}");
         p1.send("{\"type\":\"PRICE_REQUEST\",\"pump\":1,\"fuel\":\"GASOLINE95\"}");
-        assertEquals("{\"type\":\"PRICE\",\"fuel\":\"GASOLINE95\",\"priceKurus\":4500}", p1.read());
+        assertEquals("{\"type\":\"PRICE\",\"fuel\":\"GASOLINE95\",\"priceKurus\":4500,\"availableMl\":9960000}", p1.read());
         assertEquals(PumpStatus.IDLE, server.getPump(1).getStatus()); // yanlış yakıtla dolum başlamadı
         p1.close();
     }
@@ -220,7 +220,7 @@ class CashServerTest {
         // Yeni dolum isteyen pompa yeni fiyatı alır
         FakePump p3 = helloPump(3);
         p3.send("{\"type\":\"PRICE_REQUEST\",\"pump\":3,\"fuel\":\"DIESEL\"}");
-        assertEquals("{\"type\":\"PRICE\",\"fuel\":\"DIESEL\",\"priceKurus\":5000}", p3.read());
+        assertEquals("{\"type\":\"PRICE\",\"fuel\":\"DIESEL\",\"priceKurus\":5000,\"availableMl\":9610000}", p3.read());
         p1.close();
         p3.close();
     }
