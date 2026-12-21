@@ -33,3 +33,35 @@
 ## Running the tests
 
 Close the cashier program before running the tests. `PumpAppTest` listens on port 5000, the same port as the cashier program, so it cannot run while the cashier is open.
+
+## How to set up and run the project
+
+The submission contains only Java files. Two libraries are needed and must be added by hand:
+
+- `sqlite-jdbc-3.49.1.0.jar`: the driver that lets Java use the SQLite database.
+- `gson-2.13.1.jar`: reads and writes the JSON messages between the pumps and the cashier.
+
+JUnit 5, which comes with Eclipse, is needed for the tests.
+
+Java 17 or newer is required.
+
+Steps in Eclipse:
+
+1. Create a new Java project and untick "Create module-info.java file". The project uses no modules; with that file the libraries would not be found without extra entries.
+2. Copy the `station` folder under `src` into the project's `src`.
+3. Create a source folder named `test` and copy the `station` folder under `test` into it.
+4. Add the two jar files with Build Path, Add External Archives.
+5. Add JUnit with Build Path, Add Libraries, and choose the version JUnit 5 (not JUnit 4 or 6).
+6. Run `station.app.CashierApp`. To start a pump, run `station.pump.PumpApp` with the pump number (1-6) as the program argument.
+
+## User manual
+
+The same text is shown in the Help tab of the program.
+
+- Pumps: watch the fills and take payment with Cash or Card.
+- Prices: type a new price and press Update.
+- Shop: add products to the basket, enter a plate to use the discount.
+- Plate: search a plate to see its liters and discount balance.
+- Tanks: enter a tanker delivery and press Save delivery.
+- Report: choose a day and press Show report.
+- Start a pump: run PumpApp with the pump number (1-6).

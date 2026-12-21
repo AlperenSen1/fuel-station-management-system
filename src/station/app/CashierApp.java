@@ -29,6 +29,7 @@ public class CashierApp {
         tabs.addTab("Plate", new PlateView());
         tabs.addTab("Tanks", new TankView().getPanel());
         tabs.addTab("Report", new ReportView().getPanel());
+        tabs.addTab("Help", new HelpView().getPanel());
 
         JFrame frame = new JFrame("Fuel Station");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
