@@ -17,11 +17,6 @@ class PumpRowTest {
     }
 
     @Test
-    void fullModeHasNoBar() {
-        assertEquals(-1, PumpRow.percent("FULL", 0, 30000, 135000));
-    }
-
-    @Test
     void percentNeverGoesOver100() {
         assertEquals(100, PumpRow.percent("LITERS", 40000, 40500, 186300));
     }

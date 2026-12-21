@@ -90,7 +90,7 @@ class CashServerTest {
     @Test
     void disconnectWhileFillingSavesLastProgress() throws Exception {
         FakePump p1 = helloPump(1);
-        p1.send("{\"type\":\"START\",\"pump\":1,\"plate\":\"35ABC35\",\"fuel\":\"LPG\",\"priceKurus\":2500,\"mode\":\"FULL\",\"target\":0}");
+        p1.send("{\"type\":\"START\",\"pump\":1,\"plate\":\"35ABC35\",\"fuel\":\"LPG\",\"priceKurus\":2500,\"mode\":\"LITERS\",\"target\":40000}");
         p1.send("{\"type\":\"PROGRESS\",\"pump\":1,\"ml\":1000,\"amountKurus\":2500}");
         waitForMl(1, 1000);
 

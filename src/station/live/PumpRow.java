@@ -136,7 +136,7 @@ public class PumpRow extends JPanel {
             bar.setValue(percent);
             bar.setVisible(true);
         } else {
-            bar.setVisible(false); // full modda ve dolum yokken çubuk yok
+            bar.setVisible(false); // no bar while not filling
         }
 
         // Ödeme butonları sadece ödenecek satış varken basılabilir.
@@ -169,7 +169,7 @@ public class PumpRow extends JPanel {
         refresh();
     }
 
-    /** Hedefli dolumda yüzde (0-100). Full modda veya hedef yoksa -1. */
+    /** Fill progress (0-100), or -1 without a target. */
     public static int percent(String mode, int target, int ml, int amountKurus) {
         if (target <= 0) {
             return -1;

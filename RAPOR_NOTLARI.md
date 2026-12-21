@@ -9,3 +9,9 @@
 **Effect.** The program still runs the same SQL through JDBC, and the database structure and sample data are unchanged. Only the SQL comments were translated into English. All 60 JUnit tests passed after the change.
 
 **Trade-off.** Changing a table or the sample data now requires recompiling the program.
+
+## Limitation: no "Full" fill mode
+
+**Not done.** The proposal included a "Full" mode that fills until the vehicle's tank is full. It was removed; a fill is started only with a target in liters or in TL.
+
+**Reason.** At a real pump a sensor detects that the vehicle's fuel tank is full and stops the flow. This environment has no vehicle or sensor, and we could not imitate that behaviour.

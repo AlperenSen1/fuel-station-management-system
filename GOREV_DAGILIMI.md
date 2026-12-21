@@ -115,7 +115,7 @@ Tank seviyesi ve indirim bakiyesi **saklanmaz, hesaplanır**:
 | Pompa → Kasa | `{"type":"FAULT","pump":1}` / `{"type":"FIXED","pump":1}` | Arıza / onarım |
 | Kasa → Pompa | `{"type":"UNLOCK"}` | Pompa yeni dolum yapabilir |
 
-- `mode`: `LITERS` (target = ml), `AMOUNT` (target = kuruş), `FULL` (target = 0).
+- `mode`: `LITERS` (target = ml), `AMOUNT` (target = kuruş).
 - Pompa `HELLO` ve `DONE` sonrasında **kilitlidir**; `UNLOCK` gelmeden dolum başlatamaz.
 - Kasa `UNLOCK`'u şu durumlarda yollar: `HELLO` geldi ve o pompada ödenmemiş satış yok; veya ödeme alındı.
 - Dolum sırasında arıza olursa pompa önce `DONE`, sonra `FAULT` yollar.
@@ -135,8 +135,8 @@ Herkes başkasını beklemeden bununla test eder:
 **Bağımsız test:** Pompa için testte küçük bir sahte kasa sunucusu yaz. Tank ve rapor için örnek veriyi kullan.
 
 1. **Pompa programı:** `PumpApp` pompa numarasını (1–6) argüman alır, kasaya bağlanır, `HELLO` yollar. Bağlantı yoksa veya koparsa dolumu durdurur ve 2 saniyede bir yeniden dener.
-2. **Konsol girişi:** Plaka, yakıt türü, mod (TL / litre / full) sorulur. Geçersiz girişte tekrar sorulur. Arıza ve onarım komutları ekle.
-3. **Dolum simülasyonu:** Fiyatı iste ve dolum boyunca sabit tut. `START`, her 200 ms `PROGRESS`, sonunda `DONE` yolla. Hedefli modda tam hedefte dur. Full modda 30–60 L arası rastgele bir depo dolunca dur. Tutar = `ml × fiyat / 1000` (yuvarlanır); TL modunda son tutar tam hedefe eşit olur.
+2. **Konsol girişi:** Plaka, yakıt türü, mod (TL / litre) sorulur. Geçersiz girişte tekrar sorulur. Arıza ve onarım komutları ekle.
+3. **Dolum simülasyonu:** Fiyatı iste ve dolum boyunca sabit tut. `START`, her 200 ms `PROGRESS`, sonunda `DONE` yolla. Tam hedefte dur. Tutar = `ml × fiyat / 1000` (yuvarlanır); TL modunda son tutar tam hedefe eşit olur.
 4. **Tank ekranı (`TankView`):** 3 tankın seviyesini göster. Tanker dolumu kaydet; 0, negatif veya kapasiteyi aşan miktarı reddet.
 5. **Tank uyarısı (`TankWarningBar`):** Seviye limitin altındaysa kırmızı uyarı göster, 2 saniyede bir yenile.
 6. **Günlük rapor (`ReportView`):** Seçilen gün için yakıt türüne göre satılan litre, yakıt cirosu (nakit/kart), market cirosu (toplam − indirim), kullanılan indirim, güncel ürün stoğu, tankta gelen / satılan / gün sonu kalan. Cirolara yalnızca ödenmiş satışlar, litreye tüm satışlar girer.
@@ -152,7 +152,7 @@ Eclipse'te çalıştırma: `PumpApp.java` → Run As → Run Configurations → 
 
 1. **TCP sunucusu:** Port 5000'i arka planda dinle. **Her pompa için ayrı thread.** Bozuk veya geçersiz mesaj kaydedilip yok sayılır; sunucu çökmez.
 2. **Pompa durumu:** Boşta, dolum, ödeme bekliyor, servis dışı (`FAULT`), çevrimdışı (bağlantı yok). Bir pompanın kopması diğerlerini etkilemez.
-3. **Canlı ekran (`LiveView`):** 6 satır: durum, plaka, yakıt, anlık litre ve tutar. Hedefli modda yüzde ve ilerleme çubuğu; full modda çubuk yok. Ekran yalnızca Swing event thread'inde (`SwingUtilities.invokeLater`) güncellenir.
+3. **Canlı ekran (`LiveView`):** 6 satır: durum, plaka, yakıt, anlık litre ve tutar. Dolum sırasında yüzde ve ilerleme çubuğu. Ekran yalnızca Swing event thread'inde (`SwingUtilities.invokeLater`) güncellenir.
 4. **Satış kaydı:** `DONE` gelince `fuel_sale`'e `payment = NULL` ile ekle. Dolum sırasında bağlantı koparsa son `PROGRESS` değerleriyle kaydet.
 5. **Ödeme:** Satıra Nakit / Kart butonu koy, satışı güncelle, `UNLOCK` yolla. Aynı satış iki kez ödenemez. Pompa çevrimdışıyken de ödeme alınabilir. Program yeniden açılınca ödenmemiş satışlar geri gelir.
 6. **Fiyat ekranı (`PriceView`):** 3 yakıtın fiyatını güncelle. `PRICE_REQUEST`'e veritabanındaki güncel fiyatla cevap ver. Süren dolumun fiyatı değişmez.

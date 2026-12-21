@@ -74,10 +74,10 @@ public class Pump {
         if (!fuel.equals("GASOLINE95") && !fuel.equals("DIESEL") && !fuel.equals("LPG")) {
             throw new IllegalArgumentException("Geçersiz yakıt: " + fuel);
         }
-        if (!mode.equals("LITERS") && !mode.equals("AMOUNT") && !mode.equals("FULL")) {
+        if (!mode.equals("LITERS") && !mode.equals("AMOUNT")) {
             throw new IllegalArgumentException("Geçersiz mod: " + mode);
         }
-        if (priceKurus <= 0 || target < 0) {
+        if (priceKurus <= 0 || target <= 0) {
             throw new IllegalArgumentException("Geçersiz fiyat veya hedef");
         }
         this.plate = plate;
