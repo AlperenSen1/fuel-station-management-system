@@ -65,3 +65,7 @@ The same text is shown in the Help tab of the program.
 - Tanks: enter a tanker delivery and press Save delivery.
 - Report: choose a day and press Show report.
 - Start a pump: run PumpApp with the pump number (1-6).
+
+## Sample data
+
+When the program is started for the first time, it creates the database `station.db` and fills it with sample data: three fuel prices, three tanks with 10000 L each, five products, a few fuel sales of the current day and one unpaid sale on pump 2. This is why the report, the tanks and the plate query already show values before any sale is made. To start with an empty history, delete `station.db`; the sample data is loaded again on the next start.
