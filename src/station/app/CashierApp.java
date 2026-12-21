@@ -26,7 +26,7 @@ public class CashierApp {
         tabs.addTab("Fiyatlar", new PriceView());
         tabs.addTab("Market", new ShopView());
         tabs.addTab("Plaka", new PlateView());
-        tabs.addTab("Tanklar", new TankView());
+        tabs.addTab("Tanklar", new TankView().getPanel());
         tabs.addTab("Rapor", new ReportView());
 
         JFrame frame = new JFrame("Akaryakıt İstasyonu");
