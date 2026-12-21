@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import station.common.Db;
 
-/** Ürün ekleme, düzenleme ve stok girişi. Geçersiz değerler IllegalArgumentException ile reddedilir. */
+/** Adds and edits products and receives stock. Invalid values are rejected. */
 public final class ProductStore {
     private ProductStore() {
     }
@@ -26,7 +26,7 @@ public final class ProductStore {
         return products;
     }
 
-    /** Yeni ürün stoksuz eklenir; stok, stok girişiyle gelir. Yeni ürünün id'sini döndürür. */
+    /** A new product has no stock; stock comes with a stock entry. Returns the new id. */
     public static long add(String name, long priceKurus, int minStock) throws SQLException {
         String cleanName = check(name, priceKurus, minStock);
         try (Connection c = Db.connect()) {
@@ -46,7 +46,7 @@ public final class ProductStore {
         }
     }
 
-    /** Ad, fiyat ve eşiği değiştirir. Geçmiş satışlar kendi fiyatını sakladığı için etkilenmez. */
+    /** Changes name, price and minimum. Past sales keep their own price. */
     public static void update(long id, String name, long priceKurus, int minStock) throws SQLException {
         String cleanName = check(name, priceKurus, minStock);
         try (Connection c = Db.connect()) {
@@ -58,16 +58,16 @@ public final class ProductStore {
                 s.setInt(3, minStock);
                 s.setLong(4, id);
                 if (s.executeUpdate() == 0) {
-                    throw new IllegalArgumentException("Ürün bulunamadı.");
+                    throw new IllegalArgumentException("Product not found.");
                 }
             }
         }
     }
 
-    /** Stok Product.stock (int) sınırını aşamaz; aşsaydı ekranda negatif görünürdü. */
+    /** Stock must not exceed the int limit, or it would show as negative. */
     public static void addStock(long id, int qty) throws SQLException {
         if (qty <= 0) {
-            throw new IllegalArgumentException("Stok girişi en az 1 adet olmalı.");
+            throw new IllegalArgumentException("Stock entry must be at least 1.");
         }
         try (Connection c = Db.connect()) {
             long stock;
@@ -75,13 +75,13 @@ public final class ProductStore {
                 s.setLong(1, id);
                 try (ResultSet r = s.executeQuery()) {
                     if (!r.next()) {
-                        throw new IllegalArgumentException("Ürün bulunamadı.");
+                        throw new IllegalArgumentException("Product not found.");
                     }
                     stock = r.getLong(1);
                 }
             }
             if (stock + qty > Integer.MAX_VALUE) {
-                throw new IllegalArgumentException("Stok en fazla " + Integer.MAX_VALUE + " adet olabilir (şu an "
+                throw new IllegalArgumentException("Stock can be at most " + Integer.MAX_VALUE + " (now "
                         + stock + ").");
             }
             try (PreparedStatement s = c.prepareStatement("UPDATE product SET stock = stock + ? WHERE id = ?")) {
@@ -95,13 +95,13 @@ public final class ProductStore {
     private static String check(String name, long priceKurus, int minStock) {
         String cleanName = name == null ? "" : name.strip();
         if (cleanName.isEmpty()) {
-            throw new IllegalArgumentException("Ürün adı boş olamaz.");
+            throw new IllegalArgumentException("Product name cannot be empty.");
         }
         if (priceKurus <= 0) {
-            throw new IllegalArgumentException("Fiyat sıfırdan büyük olmalı.");
+            throw new IllegalArgumentException("Price must be greater than zero.");
         }
         if (minStock < 0) {
-            throw new IllegalArgumentException("Eşik negatif olamaz.");
+            throw new IllegalArgumentException("Minimum stock cannot be negative.");
         }
         return cleanName;
     }
@@ -112,7 +112,7 @@ public final class ProductStore {
             s.setLong(2, exceptId);
             try (ResultSet r = s.executeQuery()) {
                 if (r.next()) {
-                    throw new IllegalArgumentException("Bu adda bir ürün zaten var: " + name);
+                    throw new IllegalArgumentException("A product with this name already exists: " + name);
                 }
             }
         }

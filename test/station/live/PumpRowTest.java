@@ -23,7 +23,7 @@ class PumpRowTest {
 
     @Test
     void statusTexts() {
-        assertEquals("Çevrimdışı", PumpRow.statusText(PumpStatus.OFFLINE));
-        assertEquals("Ödeme bekliyor", PumpRow.statusText(PumpStatus.WAITING_PAYMENT));
+        assertEquals("Offline", PumpRow.statusText(PumpStatus.OFFLINE));
+        assertEquals("Awaiting payment", PumpRow.statusText(PumpStatus.WAITING_PAYMENT));
     }
 }

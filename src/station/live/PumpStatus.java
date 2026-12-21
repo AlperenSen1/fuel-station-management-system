@@ -1,10 +1,10 @@
 package station.live;
 
-/** Bir pompanın kasadan görünen durumu. */
+/** A pump's state as seen by the cashier. */
 public enum PumpStatus {
-    OFFLINE,          // bağlantı yok (çevrimdışı)
-    IDLE,             // boşta, yeni dolum yapabilir
-    FILLING,          // dolum yapıyor
-    WAITING_PAYMENT,  // dolum bitti, ödeme bekleniyor
-    FAULT             // arızalı (servis dışı)
+    OFFLINE,          // no connection
+    IDLE,             // can start a new fill
+    FILLING,          // filling
+    WAITING_PAYMENT,  // fill finished, waiting for payment
+    FAULT             // out of service
 }

@@ -11,12 +11,12 @@ import javax.swing.JPanel;
 import javax.swing.Timer;
 
 /**
- * Pompalar sekmesi: 6 pompanın canlı durumu ve ödeme butonları.
- * Kasa sunucusunu da burası başlatır, böylece CashierApp değişmez.
+ * Pumps tab: live state of the 6 pumps and the payment buttons.
+ * Also starts the cashier server, so CashierApp stays unchanged.
  */
 public class LiveView extends JPanel {
     private CashServer server;
-    private final PumpRow[] rows = new PumpRow[7]; // 1..6 kullanılır
+    private final PumpRow[] rows = new PumpRow[7]; // 1..6 are used
     private final JLabel messageLabel = new JLabel(" ");
 
     public LiveView() {
@@ -26,11 +26,11 @@ public class LiveView extends JPanel {
         try {
             server = new CashServer(CashServer.PORT);
         } catch (IOException e) {
-            showError("Kasa sunucusu başlatılamadı. Port " + CashServer.PORT
-                    + " başka bir program tarafından kullanılıyor olabilir. (" + e.getMessage() + ")");
+            showError("Could not start the cashier server. Port " + CashServer.PORT
+                    + " may be used by another program. (" + e.getMessage() + ")");
             return;
         } catch (SQLException e) {
-            showError("Kasa sunucusu başlatılamadı: veritabanı okunamadı. (" + e.getMessage() + ")");
+            showError("Could not start the cashier server: the database cannot be read. (" + e.getMessage() + ")");
             return;
         }
         server.start();
@@ -41,15 +41,15 @@ public class LiveView extends JPanel {
             rows[i] = new PumpRow(server.getPump(i), messageLabel);
             table.add(rows[i]);
         }
-        // Mesaj, pencerenin en altında değil tablonun hemen altında görünsün.
+        // Show the message right below the table, not at the bottom of the window.
         JPanel top = new JPanel(new BorderLayout(0, 12));
         top.add(table, BorderLayout.NORTH);
         top.add(messageLabel, BorderLayout.SOUTH);
         add(top, BorderLayout.NORTH);
         refresh();
 
-        // Swing Timer, Swing thread'inde çalışır; ekranı buradan güncellemek güvenli.
-        // Pompalar her 200 ms'de PROGRESS yolladığı için ekran da 200 ms'de bir yenilenir.
+        // The Swing Timer runs on the Swing thread, so updating the screen here is safe.
+        // Pumps send PROGRESS every 200 ms, so the screen refreshes at the same rate.
         Timer timer = new Timer(200, e -> refresh());
         timer.start();
     }

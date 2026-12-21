@@ -1,6 +1,6 @@
 package station.shop;
 
-/** shop_sale.payment değerleri. Satışın tamamı indirimle ödenirse ödeme türü yoktur (NULL). */
+/** Values of shop_sale.payment. A fully discounted sale has no payment type (NULL). */
 public enum Payment {
     CASH, CARD
 }

@@ -8,8 +8,8 @@ import java.time.YearMonth;
 import station.common.Db;
 
 /**
- * Market indirimi: bir plakanın bir ayda ödenmiş her tam 100 L yakıtı 1000 TL indirim kazandırır.
- * Bakiye saklanmaz, fuel_sale ve shop_sale tablolarından hesaplanır. Yeni ayda her şey sıfırdan başlar.
+ * Shop discount: every full 100 L a plate pays for in a month earns 1000 TL.
+ * The balance is calculated from fuel_sale and shop_sale; a new month starts from zero.
  */
 public final class Discount {
     public static final long STEP_ML = 100_000;      // 100 L
@@ -18,30 +18,30 @@ public final class Discount {
     private Discount() {
     }
 
-    /** Bir plakanın bir aydaki indirim durumu. */
+    /** A plate's discount state for one month. */
     public record Balance(String plate, YearMonth month, long paidMl, long unpaidMl, long usedKurus) {
 
         public long earnedKurus() {
             return earned(paidMl);
         }
 
-        /** Kazanılan − kullanılan. Negatif olmaz. */
+        /** Earned minus used, never negative. */
         public long balanceKurus() {
             return Math.max(0, earnedKurus() - usedKurus);
         }
 
-        /** Bir sonraki 1000 TL için daha kaç ml ödenmiş yakıt gerekiyor. */
+        /** Paid fuel still needed for the next 1000 TL, in ml. */
         public long mlToNextStep() {
             return STEP_ML - paidMl % STEP_ML;
         }
     }
 
-    /** Her tam 100 L = 1000 TL; artan litre bir sonraki adıma birikir. */
+    /** Every full 100 L = 1000 TL; extra liters count towards the next step. */
     public static long earned(long paidMl) {
         return paidMl / STEP_ML * STEP_KURUS;
     }
 
-    /** Plakanın bu ayki durumu. */
+    /** The plate's state for this month. */
     public static Balance of(String plate) throws SQLException {
         try (Connection c = Db.connect()) {
             return of(c, plate, YearMonth.now());
@@ -49,11 +49,11 @@ public final class Discount {
     }
 
     /**
-     * Verilen bağlantıyla okur; satış tamamlanırken aynı transaction içinde kullanılır.
-     * Yakıt satışı oluşturulduğu aya sayılır (şemada ayrı bir ödeme tarihi yok).
+     * Reads with the given connection; used inside the checkout transaction.
+     * A fuel sale counts for the month it was created (there is no payment date).
      */
     public static Balance of(Connection c, String plate, YearMonth month) throws SQLException {
-        String yearMonth = month.toString(); // "2026-12", strftime('%Y-%m') ile aynı biçim
+        String yearMonth = month.toString(); // "2026-12", same format as strftime('%Y-%m')
         long paidMl;
         long unpaidMl;
         try (PreparedStatement s = c.prepareStatement(

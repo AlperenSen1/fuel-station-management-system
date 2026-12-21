@@ -31,33 +31,33 @@ class ProductStoreTest {
         List<Product> products = ProductStore.all();
         assertEquals(5, products.size());
         List<String> low = products.stream().filter(Product::belowMin).map(Product::name).toList();
-        assertEquals(List.of("Motor Yağı 1 L"), low);
+        assertEquals(List.of("Motor Oil 1 L"), low);
     }
 
     @Test
     void addsProductWithoutStock() throws SQLException {
-        long id = ProductStore.add("  Simit  ", 1500, 10);
+        long id = ProductStore.add("  Bagel  ", 1500, 10);
         Product p = find(id);
-        assertEquals(new Product(id, "Simit", 1500, 0, 10), p);
+        assertEquals(new Product(id, "Bagel", 1500, 0, 10), p);
     }
 
     @Test
     void editsNamePriceAndThreshold() throws SQLException {
-        ProductStore.update(2, "Kola 1,5 L", 5500, 12);
-        assertEquals(new Product(2, "Kola 1,5 L", 5500, 40, 12), find(2));
+        ProductStore.update(2, "Cola 1.5 L", 5500, 12);
+        assertEquals(new Product(2, "Cola 1.5 L", 5500, 40, 12), find(2));
     }
 
     @Test
     void rejectsInvalidProducts() throws SQLException {
         assertThrows(IllegalArgumentException.class, () -> ProductStore.add(" ", 1000, 1));
-        assertThrows(IllegalArgumentException.class, () -> ProductStore.add("Simit", 0, 1));
-        assertThrows(IllegalArgumentException.class, () -> ProductStore.add("Simit", -100, 1));
-        assertThrows(IllegalArgumentException.class, () -> ProductStore.add("Simit", 1000, -1));
-        assertThrows(IllegalArgumentException.class, () -> ProductStore.add("Kola 1 L", 1000, 1));
-        assertThrows(IllegalArgumentException.class, () -> ProductStore.update(1, "Kola 1 L", 1000, 1));
-        assertThrows(IllegalArgumentException.class, () -> ProductStore.update(99, "Yok", 1000, 1));
+        assertThrows(IllegalArgumentException.class, () -> ProductStore.add("Bagel", 0, 1));
+        assertThrows(IllegalArgumentException.class, () -> ProductStore.add("Bagel", -100, 1));
+        assertThrows(IllegalArgumentException.class, () -> ProductStore.add("Bagel", 1000, -1));
+        assertThrows(IllegalArgumentException.class, () -> ProductStore.add("Cola 1 L", 1000, 1));
+        assertThrows(IllegalArgumentException.class, () -> ProductStore.update(1, "Cola 1 L", 1000, 1));
+        assertThrows(IllegalArgumentException.class, () -> ProductStore.update(99, "Nothing", 1000, 1));
         assertEquals(5, ProductStore.all().size());
-        assertEquals(new Product(1, "Su 0,5 L", 1000, 100, 20), find(1));
+        assertEquals(new Product(1, "Water 0.5 L", 1000, 100, 20), find(1));
     }
 
     @Test
@@ -78,7 +78,7 @@ class ProductStoreTest {
 
     @Test
     void stockCannotPassIntLimit() throws SQLException {
-        // Su'da 100 var; 100 + MAX_VALUE eskiden veritabanına yazılıyor, ekranda negatif görünüyordu.
+        // Water has 100; 100 + MAX_VALUE used to be written and showed as negative.
         assertThrows(IllegalArgumentException.class, () -> ProductStore.addStock(1, Integer.MAX_VALUE));
         assertEquals(100, find(1).stock());
 

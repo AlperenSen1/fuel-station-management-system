@@ -12,10 +12,10 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 
-/** Canlı ekranda bir pompanın satırı. */
+/** One pump's row on the live screen. */
 public class PumpRow extends JPanel {
     private final Pump pump;
-    private final JLabel messageLabel; // ekranın altındaki mesaj satırı
+    private final JLabel messageLabel; // message line at the bottom of the screen
 
     private final JLabel nameLabel = new JLabel();
     private final JLabel statusLabel = new JLabel();
@@ -24,18 +24,18 @@ public class PumpRow extends JPanel {
     private final JLabel litersLabel = new JLabel();
     private final JLabel amountLabel = new JLabel();
     private final JProgressBar bar = new JProgressBar(0, 100);
-    private final JButton cashButton = new JButton("Nakit");
-    private final JButton cardButton = new JButton("Kart");
+    private final JButton cashButton = new JButton("Cash");
+    private final JButton cardButton = new JButton("Card");
 
     public PumpRow(Pump pump, JLabel messageLabel) {
         this.pump = pump;
         this.messageLabel = messageLabel;
 
-        nameLabel.setText("Pompa " + pump.getNumber());
+        nameLabel.setText("Pump " + pump.getNumber());
         nameLabel.setFont(nameLabel.getFont().deriveFont(Font.BOLD));
-        statusLabel.setOpaque(true); // arka plan rengi görünsün
+        statusLabel.setOpaque(true); // makes the background color visible
         statusLabel.setHorizontalAlignment(JLabel.CENTER);
-        bar.setStringPainted(true);  // çubuğun üstünde yüzde yazsın
+        bar.setStringPainted(true);  // shows the percentage on the bar
 
         cashButton.addActionListener(e -> pay("CASH"));
         cardButton.addActionListener(e -> pay("CARD"));
@@ -43,7 +43,7 @@ public class PumpRow extends JPanel {
         buttons.add(cashButton);
         buttons.add(cardButton);
 
-        // Ortadaki 6 sütun eşit genişlikte
+        // The 6 middle columns have equal width
         JPanel middle = new JPanel(new GridLayout(1, 6, 8, 0));
         middle.add(statusLabel);
         middle.add(plateLabel);
@@ -55,22 +55,22 @@ public class PumpRow extends JPanel {
         placeColumns(this, nameLabel, middle, buttons);
     }
 
-    /** Sütun başlıklarının satırı. Satırlarla aynı düzende kurulur ki sütunlar hizalı olsun. */
+    /** Column title row, laid out like the other rows so the columns line up. */
     public static JPanel createHeader() {
-        String[] titles = {"Durum", "Plaka", "Yakıt", "Litre", "Tutar", "İlerleme"};
+        String[] titles = {"Status", "Plate", "Fuel", "Liters", "Amount", "Progress"};
         JPanel middle = new JPanel(new GridLayout(1, 6, 8, 0));
         for (String title : titles) {
             middle.add(boldLabel(title));
         }
         JPanel header = new JPanel();
-        placeColumns(header, boldLabel("Pompa"), middle, boldLabel("Ödeme"));
+        placeColumns(header, boldLabel("Pump"), middle, boldLabel("Payment"));
         return header;
     }
 
     /**
-     * Satırı üçe böler: solda dar pompa adı, ortada 6 eşit sütun, sağda ödeme butonları.
-     * GridLayout bütün sütunlara eşit yer verdiği için dar pencerede "Nakit" yazısı
-     * kesiliyordu; butonlara sabit, daha geniş bir yer ayırıyoruz.
+     * Splits a row in three: pump name on the left, 6 equal columns, payment buttons on the right.
+     * The buttons get a fixed, wider area so their text is not cut off
+     * in a narrow window.
      */
     private static void placeColumns(JPanel row, JComponent left, JComponent middle, JComponent right) {
         left.setPreferredSize(new Dimension(70, 26));
@@ -87,7 +87,7 @@ public class PumpRow extends JPanel {
         return label;
     }
 
-    /** Pompanın güncel bilgilerini satıra yazar. Sadece Swing thread'inden çağrılır. */
+    /** Writes the pump's current values to the row. Called only on the Swing thread. */
     public void refresh() {
         PumpStatus status;
         boolean unpaid;
@@ -97,7 +97,7 @@ public class PumpRow extends JPanel {
         int target;
         int ml;
         int amountKurus;
-        // Pompa thread'i araya girip değeri değiştirmesin diye hepsini tek seferde oku.
+        // Read everything at once so the pump thread cannot change it in between.
         synchronized (pump) {
             status = pump.getStatus();
             unpaid = pump.hasUnpaidSale();
@@ -117,8 +117,8 @@ public class PumpRow extends JPanel {
             statusLabel.setForeground(Color.BLACK);
         }
 
-        // Süren dolum veya ödenmemiş satış varsa bilgileri göster.
-        // Pompa çevrimdışı ya da arızalı olsa bile ödenmemiş satış görünür.
+        // Show the running fill or the unpaid sale.
+        // An unpaid sale stays visible even if the pump is offline or faulty.
         if (status == PumpStatus.FILLING || unpaid) {
             plateLabel.setText(plate);
             fuelLabel.setText(fuelName(fuel));
@@ -139,32 +139,32 @@ public class PumpRow extends JPanel {
             bar.setVisible(false); // no bar while not filling
         }
 
-        // Ödeme butonları sadece ödenecek satış varken basılabilir.
+        // Payment buttons work only when there is a sale to pay.
         cashButton.setEnabled(unpaid);
         cardButton.setEnabled(unpaid);
     }
 
-    /** Nakit veya Kart butonuna basıldı. */
+    /** Cash or Card button pressed. */
     private void pay(String payment) {
         int amountKurus = pump.getAmountKurus();
-        String name = "Pompa " + pump.getNumber();
+        String name = "Pump " + pump.getNumber();
         try {
             if (pump.pay(payment)) {
                 String type;
                 if (payment.equals("CASH")) {
-                    type = "nakit";
+                    type = "in cash";
                 } else {
-                    type = "kart ile";
+                    type = "by card";
                 }
                 messageLabel.setForeground(Color.BLACK);
-                messageLabel.setText(name + ": " + String.format("%.2f TL", amountKurus / 100.0) + " " + type + " ödendi.");
+                messageLabel.setText(name + ": " + String.format("%.2f TL", amountKurus / 100.0) + " paid " + type + ".");
             } else {
                 messageLabel.setForeground(Color.RED);
-                messageLabel.setText(name + ": ödenecek satış yok, bu satış zaten ödenmiş olabilir.");
+                messageLabel.setText(name + ": nothing to pay, this sale may already be paid.");
             }
         } catch (SQLException e) {
             messageLabel.setForeground(Color.RED);
-            messageLabel.setText(name + ": ödeme kaydedilemedi, tekrar deneyin. (" + e.getMessage() + ")");
+            messageLabel.setText(name + ": the payment could not be saved, try again. (" + e.getMessage() + ")");
         }
         refresh();
     }
@@ -192,39 +192,39 @@ public class PumpRow extends JPanel {
     public static String statusText(PumpStatus status) {
         switch (status) {
             case IDLE:
-                return "Boşta";
+                return "Idle";
             case FILLING:
-                return "Dolum yapıyor";
+                return "Filling";
             case WAITING_PAYMENT:
-                return "Ödeme bekliyor";
+                return "Awaiting payment";
             case FAULT:
-                return "Arızalı";
+                return "Out of service";
             default:
-                return "Çevrimdışı";
+                return "Offline";
         }
     }
 
     private static Color statusColor(PumpStatus status) {
         switch (status) {
             case IDLE:
-                return new Color(200, 230, 200);  // açık yeşil
+                return new Color(200, 230, 200);  // light green
             case FILLING:
-                return new Color(190, 215, 245);  // açık mavi
+                return new Color(190, 215, 245);  // light blue
             case WAITING_PAYMENT:
-                return new Color(255, 225, 150);  // sarı
+                return new Color(255, 225, 150);  // yellow
             case FAULT:
-                return new Color(200, 40, 40);    // kırmızı
+                return new Color(200, 40, 40);    // red
             default:
-                return new Color(220, 220, 220);  // gri
+                return new Color(220, 220, 220);  // gray
         }
     }
 
     private static String fuelName(String fuel) {
         switch (fuel) {
             case "GASOLINE95":
-                return "Benzin 95";
+                return "Gasoline 95";
             case "DIESEL":
-                return "Motorin";
+                return "Diesel";
             case "LPG":
                 return "LPG";
             default:

@@ -12,10 +12,10 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
-/** Fiyatlar sekmesi: 3 yakıtın fiyatını gösterir ve günceller. */
+/** Prices tab: shows and updates the 3 fuel prices. */
 public class PriceView extends JPanel {
     private static final String[] FUELS = {"GASOLINE95", "DIESEL", "LPG"};
-    private static final String[] NAMES = {"Benzin 95", "Motorin", "LPG"};
+    private static final String[] NAMES = {"Gasoline 95", "Diesel", "LPG"};
 
     private final JLabel[] currentLabels = new JLabel[3];
     private final JTextField[] newFields = new JTextField[3];
@@ -26,17 +26,17 @@ public class PriceView extends JPanel {
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
         JPanel grid = new JPanel(new GridLayout(4, 4, 12, 8));
-        grid.add(boldLabel("Yakıt"));
-        grid.add(boldLabel("Güncel fiyat"));
-        grid.add(boldLabel("Yeni fiyat (TL/L)"));
+        grid.add(boldLabel("Fuel"));
+        grid.add(boldLabel("Current price"));
+        grid.add(boldLabel("New price (TL/L)"));
         grid.add(new JLabel(""));
         for (int i = 0; i < 3; i++) {
             final int index = i;
             currentLabels[i] = new JLabel("-");
             newFields[i] = new JTextField(8);
-            JButton saveButton = new JButton("Güncelle");
+            JButton saveButton = new JButton("Update");
             saveButton.addActionListener(e -> save(index));
-            newFields[i].addActionListener(e -> save(index)); // Enter'a basınca da kaydetsin
+            newFields[i].addActionListener(e -> save(index)); // Enter also saves
 
             grid.add(new JLabel(NAMES[i]));
             grid.add(currentLabels[i]);
@@ -44,11 +44,11 @@ public class PriceView extends JPanel {
             grid.add(saveButton);
         }
 
-        // Form ekranın tamamına yayılmasın, solda kendi boyutunda dursun.
+        // Keep the form at its own size on the left.
         JPanel formWrapper = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         formWrapper.add(grid);
 
-        // Mesaj formun hemen altında görünsün.
+        // Show the message right below the form.
         JPanel top = new JPanel(new BorderLayout(0, 12));
         top.add(formWrapper, BorderLayout.NORTH);
         top.add(messageLabel, BorderLayout.SOUTH);
@@ -57,7 +57,7 @@ public class PriceView extends JPanel {
         loadPrices();
     }
 
-    /** Güncel fiyatları veritabanından okuyup ekrana yazar. */
+    /** Reads the current prices and shows them. */
     private void loadPrices() {
         try {
             for (int i = 0; i < 3; i++) {
@@ -65,33 +65,33 @@ public class PriceView extends JPanel {
                 currentLabels[i].setText(String.format("%.2f TL/L", priceKurus / 100.0));
             }
         } catch (SQLException e) {
-            showMessage("Fiyatlar okunamadı: " + e.getMessage(), true);
+            showMessage("Could not read the prices: " + e.getMessage(), true);
         }
     }
 
-    /** "Güncelle" butonuna basıldı. */
+    /** "Update" button pressed. */
     private void save(int index) {
         String text = newFields[index].getText();
         int priceKurus = parseKurus(text);
         if (priceKurus <= 0) {
-            showMessage(NAMES[index] + ": geçersiz fiyat \"" + text + "\". Örnek: 45,50", true);
+            showMessage(NAMES[index] + ": invalid price \"" + text + "\". Example: 45,50", true);
             return;
         }
         try {
             PriceDb.setPrice(FUELS[index], priceKurus);
         } catch (SQLException e) {
-            showMessage(NAMES[index] + " fiyatı kaydedilemedi, tekrar deneyin. (" + e.getMessage() + ")", true);
+            showMessage(NAMES[index] + " price could not be saved, try again. (" + e.getMessage() + ")", true);
             return;
         }
         newFields[index].setText("");
         loadPrices();
-        showMessage(NAMES[index] + " fiyatı " + String.format("%.2f TL", priceKurus / 100.0)
-                + " oldu. Süren dolumlar eski fiyatla biter.", false);
+        showMessage(NAMES[index] + " price is now " + String.format("%.2f TL", priceKurus / 100.0)
+                + ". Running fills finish with the old price.", false);
     }
 
     /**
-     * Kullanıcının yazdığı TL tutarını kuruşa çevirir: "45,50" veya "45.5" -> 4550.
-     * Geçersizse (boş, harf, negatif, 0, 2'den fazla küsurat, çok büyük) -1 döner.
+     * Converts the typed TL value to kurus: "45,50" or "45.5" -> 4550.
+     * Returns -1 if invalid (empty, letters, negative, 0, more than 2 decimals, too large).
      */
     public static int parseKurus(String text) {
         text = text.trim().replace(',', '.');

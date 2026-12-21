@@ -1,6 +1,6 @@
 package station.live;
 
-/** Bir yakıt satışı (fuel_sale tablosunun bir satırı). */
+/** One fuel sale (a row of the fuel_sale table). */
 public class Sale {
     public int id;
     public String plate;

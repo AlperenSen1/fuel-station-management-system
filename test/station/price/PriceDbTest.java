@@ -37,7 +37,7 @@ class PriceDbTest {
     void priceIsUpdated() throws Exception {
         PriceDb.setPrice("DIESEL", 5000);
         assertEquals(5000, PriceDb.getPrice("DIESEL"));
-        assertEquals(4500, PriceDb.getPrice("GASOLINE95")); // diğerleri değişmez
+        assertEquals(4500, PriceDb.getPrice("GASOLINE95")); // the others do not change
     }
 
     @Test

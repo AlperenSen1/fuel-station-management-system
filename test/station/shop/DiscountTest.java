@@ -46,7 +46,7 @@ class DiscountTest {
 
     @Test
     void lastMonthDoesNotCount() throws SQLException {
-        // Geçen ay kullanılan indirim de bu ayın bakiyesini düşürmez.
+        // A discount used last month does not reduce this month's balance.
         TestDb.exec("INSERT INTO shop_sale (plate, total_kurus, discount_kurus, created_at)"
                 + " VALUES ('34ABC123', 100000, 100000, " + LAST_MONTH + ")");
 

@@ -5,17 +5,17 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.sql.SQLException;
 
-/** Kasa sunucusu: pompaların bağlantılarını arka planda kabul eder. */
+/** Cashier server: accepts pump connections in the background. */
 public class CashServer extends Thread {
     public static final int PORT = 5000;
 
     private final ServerSocket serverSocket;
-    private final Pump[] pumps = new Pump[7]; // 1..6 kullanılır, 0 boş
+    private final Pump[] pumps = new Pump[7]; // 1..6 are used, 0 is empty
 
     public CashServer(int port) throws IOException, SQLException {
         for (int i = 1; i <= 6; i++) {
             pumps[i] = new Pump(i);
-            // Program yeniden açıldıysa ödenmemiş satışlar ekrana geri gelsin.
+            // Bring unpaid sales back to the screen after a restart.
             pumps[i].loadUnpaidSale();
         }
         serverSocket = new ServerSocket(port);
@@ -27,26 +27,26 @@ public class CashServer extends Thread {
         while (!serverSocket.isClosed()) {
             try {
                 Socket socket = serverSocket.accept();
-                new PumpConnection(this, socket).start(); // her pompaya ayrı thread
+                new PumpConnection(this, socket).start(); // one thread per pump
             } catch (IOException e) {
                 if (!serverSocket.isClosed()) {
-                    System.out.println("Bağlantı kabul edilemedi: " + e.getMessage());
+                    System.out.println("Could not accept the connection: " + e.getMessage());
                 }
             }
         }
     }
 
-    /** Sunucuyu kapatır (testlerde kullanılır). */
+    /** Closes the server (used in tests). */
     public void close() throws IOException {
         serverSocket.close();
     }
 
-    /** Sunucunun dinlediği port. */
+    /** The port the server listens on. */
     public int getPort() {
         return serverSocket.getLocalPort();
     }
 
-    /** 1-6 arası pompa. */
+    /** Pump 1-6. */
     public Pump getPump(int number) {
         return pumps[number];
     }

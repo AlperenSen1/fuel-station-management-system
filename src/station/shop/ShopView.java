@@ -35,7 +35,7 @@ import javax.swing.event.DocumentListener;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
 
-/** Market sekmesi: solda ürünler (ekle, düzenle, stok girişi), sağda sepet, plaka indirimi ve ödeme. */
+/** Shop tab: products on the left (add, edit, stock), basket, discount and payment on the right. */
 public class ShopView extends JPanel {
     private static final Color LOW_STOCK_ROW = new Color(0xFF, 0xD6, 0xD6);
     private static final Color WARNING_TEXT = new Color(0xB0, 0x00, 0x20);
@@ -53,10 +53,10 @@ public class ShopView extends JPanel {
     private final JLabel balanceLabel = new JLabel();
     private final JLabel discountLabel = new JLabel();
     private final JLabel toPayLabel = new JLabel();
-    private final JButton cashButton = new JButton("Nakit");
-    private final JButton cardButton = new JButton("Kart");
-    private final JButton discountOnlyButton = new JButton("İndirimle Tamamla");
-    /** Kasiyere en son gösterilen indirim; satış bu tutarla onaylanır. */
+    private final JButton cashButton = new JButton("Cash");
+    private final JButton cardButton = new JButton("Card");
+    private final JButton discountOnlyButton = new JButton("Complete with Discount");
+    /** The discount last shown to the cashier; the sale is confirmed with it. */
     private long shownDiscount;
 
     public ShopView() {
@@ -66,7 +66,7 @@ public class ShopView extends JPanel {
         add(split, BorderLayout.CENTER);
         reloadProducts();
         refreshCart();
-        // Plaka girilmişken bakiye pompada alınan ödemelerle değişebilir; gösterilen indirim taze kalsın.
+        // The balance can change with pump payments; keep the shown discount fresh.
         new Timer(2000, e -> {
             if (!plateField.getText().isBlank()) {
                 updateSummary();
@@ -74,7 +74,7 @@ public class ShopView extends JPanel {
         }).start();
     }
 
-    // ---------------------------------------------------------------- ürünler
+    // ---------------------------------------------------------------- products
 
     private JPanel productPanel() {
         productTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -94,15 +94,15 @@ public class ShopView extends JPanel {
         lowStockLabel.setFont(lowStockLabel.getFont().deriveFont(Font.BOLD));
 
         JPanel productButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        productButtons.add(button("Yeni Ürün", e -> editProduct(null)));
-        productButtons.add(button("Düzenle", e -> editSelectedProduct()));
-        productButtons.add(button("Stok Girişi", e -> stockEntry()));
-        productButtons.add(button("Yenile", e -> reloadProducts()));
+        productButtons.add(button("New Product", e -> editProduct(null)));
+        productButtons.add(button("Edit", e -> editSelectedProduct()));
+        productButtons.add(button("Add Stock", e -> stockEntry()));
+        productButtons.add(button("Refresh", e -> reloadProducts()));
 
         JPanel addRow = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        addRow.add(new JLabel("Adet:"));
+        addRow.add(new JLabel("Quantity:"));
         addRow.add(qtySpinner);
-        addRow.add(button("Sepete Ekle", e -> addToCart()));
+        addRow.add(button("Add to Basket", e -> addToCart()));
 
         JPanel south = new JPanel();
         south.setLayout(new BoxLayout(south, BoxLayout.Y_AXIS));
@@ -110,7 +110,7 @@ public class ShopView extends JPanel {
         south.add(addRow);
 
         JPanel panel = new JPanel(new BorderLayout(6, 6));
-        panel.setBorder(BorderFactory.createTitledBorder("Ürünler"));
+        panel.setBorder(BorderFactory.createTitledBorder("Products"));
         panel.add(lowStockLabel, BorderLayout.NORTH);
         panel.add(new JScrollPane(productTable), BorderLayout.CENTER);
         panel.add(south, BorderLayout.SOUTH);
@@ -132,10 +132,10 @@ public class ShopView extends JPanel {
         List<String> low = new ArrayList<>();
         for (Product p : products.rows) {
             if (p.belowMin()) {
-                low.add(p.name() + " (stok " + p.stock() + ", eşik " + p.minStock() + ")");
+                low.add(p.name() + " (stock " + p.stock() + ", min " + p.minStock() + ")");
             }
         }
-        String warning = low.isEmpty() ? " " : "Eşiğin altında: " + String.join(", ", low);
+        String warning = low.isEmpty() ? " " : "Below minimum: " + String.join(", ", low);
         lowStockLabel.setText(warning);
         lowStockLabel.setToolTipText(low.isEmpty() ? null : warning);
     }
@@ -147,22 +147,22 @@ public class ShopView extends JPanel {
         }
     }
 
-    /** existing null ise yeni ürün. Hatalı girişte form, girilen değerlerle yeniden açılır. */
+    /** A null product means a new one. On bad input the form reopens with the typed values. */
     private void editProduct(Product existing) {
         JTextField name = new JTextField(existing == null ? "" : existing.name(), 20);
         JTextField price = new JTextField(existing == null ? "" : Money.plain(existing.priceKurus()), 8);
         JTextField minStock = new JTextField(existing == null ? "0" : String.valueOf(existing.minStock()), 5);
         JPanel form = new JPanel(new GridBagLayout());
-        addRow(form, 0, "Ürün adı:", name);
-        addRow(form, 1, "Fiyat (TL):", price);
-        addRow(form, 2, "Stok eşiği:", minStock);
-        String title = existing == null ? "Yeni Ürün" : "Ürünü Düzenle";
+        addRow(form, 0, "Product name:", name);
+        addRow(form, 1, "Price (TL):", price);
+        addRow(form, 2, "Minimum stock:", minStock);
+        String title = existing == null ? "New Product" : "Edit Product";
 
         while (JOptionPane.showConfirmDialog(this, form, title, JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.PLAIN_MESSAGE) == JOptionPane.OK_OPTION) {
             try {
                 long priceKurus = Money.parse(price.getText());
-                int min = parseCount(minStock.getText(), "Stok eşiği");
+                int min = parseCount(minStock.getText(), "Minimum stock");
                 long id;
                 if (existing == null) {
                     id = ProductStore.add(name.getText(), priceKurus, min);
@@ -188,13 +188,13 @@ public class ShopView extends JPanel {
             return;
         }
         String text = JOptionPane.showInputDialog(this,
-                p.name() + " için gelen adet (şu an stokta " + p.stock() + "):",
-                "Stok Girişi", JOptionPane.QUESTION_MESSAGE);
+                p.name() + " - quantity received (now " + p.stock() + "):",
+                "Add Stock", JOptionPane.QUESTION_MESSAGE);
         if (text == null) {
             return;
         }
         try {
-            ProductStore.addStock(p.id(), parseCount(text, "Adet"));
+            ProductStore.addStock(p.id(), parseCount(text, "Quantity"));
             reloadProducts();
         } catch (IllegalArgumentException e) {
             error(e.getMessage());
@@ -211,7 +211,7 @@ public class ShopView extends JPanel {
     private Product requireSelectedProduct() {
         Product p = selectedProduct();
         if (p == null) {
-            JOptionPane.showMessageDialog(this, "Önce listeden bir ürün seçin.");
+            JOptionPane.showMessageDialog(this, "Select a product from the list first.");
         }
         return p;
     }
@@ -227,7 +227,7 @@ public class ShopView extends JPanel {
         }
     }
 
-    // ---------------------------------------------------------------- sepet
+    // ---------------------------------------------------------------- basket
 
     private JPanel cartPanel() {
         cartTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -236,8 +236,8 @@ public class ShopView extends JPanel {
         cartTable.getColumnModel().getColumn(0).setPreferredWidth(200);
 
         JPanel cartButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        cartButtons.add(button("Çıkar", e -> removeFromCart()));
-        cartButtons.add(button("Sepeti Boşalt", e -> {
+        cartButtons.add(button("Remove", e -> removeFromCart()));
+        cartButtons.add(button("Empty Basket", e -> {
             cart.clear();
             refreshCart();
         }));
@@ -261,17 +261,17 @@ public class ShopView extends JPanel {
         toPayLabel.setFont(toPayLabel.getFont().deriveFont(Font.BOLD, toPayLabel.getFont().getSize2D() + 4));
 
         JPanel summary = new JPanel(new GridBagLayout());
-        addRow(summary, 0, "Toplam:", totalLabel);
-        addRow(summary, 1, "Plaka (isteğe bağlı):", plateField);
-        addRow(summary, 2, "İndirim bakiyesi:", balanceLabel);
-        addRow(summary, 3, "İndirim:", discountLabel);
-        addRow(summary, 4, "Ödenecek:", toPayLabel);
+        addRow(summary, 0, "Total:", totalLabel);
+        addRow(summary, 1, "Plate (optional):", plateField);
+        addRow(summary, 2, "Discount balance:", balanceLabel);
+        addRow(summary, 3, "Discount:", discountLabel);
+        addRow(summary, 4, "To pay:", toPayLabel);
 
         cashButton.addActionListener(e -> checkout(Payment.CASH));
         cardButton.addActionListener(e -> checkout(Payment.CARD));
         discountOnlyButton.addActionListener(e -> checkout(null));
         JPanel payButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        payButtons.add(new JLabel("Satışı tamamla:"));
+        payButtons.add(new JLabel("Complete sale:"));
         payButtons.add(cashButton);
         payButtons.add(cardButton);
         payButtons.add(discountOnlyButton);
@@ -283,7 +283,7 @@ public class ShopView extends JPanel {
         south.add(payButtons);
 
         JPanel panel = new JPanel(new BorderLayout(6, 6));
-        panel.setBorder(BorderFactory.createTitledBorder("Sepet"));
+        panel.setBorder(BorderFactory.createTitledBorder("Basket"));
         panel.add(new JScrollPane(cartTable), BorderLayout.CENTER);
         panel.add(south, BorderLayout.SOUTH);
         return panel;
@@ -306,7 +306,7 @@ public class ShopView extends JPanel {
     private void removeFromCart() {
         int row = cartTable.getSelectedRow();
         if (row < 0) {
-            JOptionPane.showMessageDialog(this, "Önce sepetten bir satır seçin.");
+            JOptionPane.showMessageDialog(this, "Select a basket line first.");
             return;
         }
         cart.remove(cartLines.rows.get(cartTable.convertRowIndexToModel(row)).product().id());
@@ -318,7 +318,7 @@ public class ShopView extends JPanel {
         updateSummary();
     }
 
-    /** Toplamı ve girilen plakanın indirimini gösterir; hangi ödeme butonunun açık olacağına karar verir. */
+    /** Shows the total and the plate's discount, and enables the right payment button. */
     private void updateSummary() {
         long total = cart.totalKurus();
         long balance = 0;
@@ -326,17 +326,17 @@ public class ShopView extends JPanel {
         try {
             String plate = Plates.normalize(plateField.getText());
             if (plate == null) {
-                balanceLabel.setText("plaka girilmedi");
+                balanceLabel.setText("no plate entered");
             } else {
                 balance = Discount.of(plate).balanceKurus();
                 balanceLabel.setText(Money.format(balance) + "  (" + plate + ")");
             }
         } catch (IllegalArgumentException e) {
             plateOk = false;
-            balanceLabel.setText("geçersiz plaka");
+            balanceLabel.setText("invalid plate");
         } catch (SQLException e) {
             plateOk = false;
-            balanceLabel.setText("okunamadı: " + e.getMessage());
+            balanceLabel.setText("could not read: " + e.getMessage());
         }
         long discount = Math.min(balance, total);
         shownDiscount = discount;
@@ -371,40 +371,40 @@ public class ShopView extends JPanel {
         plateField.setText("");
         reloadProducts();
         refreshCart();
-        JOptionPane.showMessageDialog(this, receiptText(receipt, soldIds), "Satış Tamamlandı",
+        JOptionPane.showMessageDialog(this, receiptText(receipt, soldIds), "Sale Completed",
                 JOptionPane.INFORMATION_MESSAGE);
     }
 
     private String receiptText(Checkout.Receipt r, List<Long> soldIds) {
         StringBuilder text = new StringBuilder();
-        text.append("Satış no: ").append(r.saleId()).append('\n');
-        text.append("Toplam: ").append(Money.format(r.totalKurus())).append('\n');
+        text.append("Sale no: ").append(r.saleId()).append('\n');
+        text.append("Total: ").append(Money.format(r.totalKurus())).append('\n');
         if (r.plate() != null) {
-            text.append("İndirim (").append(r.plate()).append("): ")
+            text.append("Discount (").append(r.plate()).append("): ")
                     .append(Money.format(r.discountKurus())).append('\n');
         }
         if (r.payment() == null) {
-            text.append("Tamamı indirimle ödendi.");
+            text.append("Fully paid with the discount.");
         } else {
-            text.append("Alınan: ").append(Money.format(r.paidKurus()))
-                    .append(r.payment() == Payment.CASH ? " (nakit)" : " (kart)");
+            text.append("Received: ").append(Money.format(r.paidKurus()))
+                    .append(r.payment() == Payment.CASH ? " (cash)" : " (card)");
         }
         for (Product p : products.rows) {
             if (soldIds.contains(p.id()) && p.belowMin()) {
-                text.append("\n\nUyarı: ").append(p.name()).append(" eşiğin altında (stok ")
-                        .append(p.stock()).append(", eşik ").append(p.minStock()).append(").");
+                text.append("\n\nWarning: ").append(p.name()).append(" is below the minimum (stock ")
+                        .append(p.stock()).append(", min ").append(p.minStock()).append(").");
             }
         }
         return text.toString();
     }
 
-    // ---------------------------------------------------------------- yardımcılar
+    // ---------------------------------------------------------------- helpers
 
     private static int parseCount(String text, String field) {
         try {
             return Integer.parseInt(text.strip());
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(field + " tam sayı olmalı: \"" + text.strip() + "\"");
+            throw new IllegalArgumentException(field + " must be a whole number: \"" + text.strip() + "\"");
         }
     }
 
@@ -427,17 +427,17 @@ public class ShopView extends JPanel {
     }
 
     private void error(String message) {
-        JOptionPane.showMessageDialog(this, message, "Hata", JOptionPane.ERROR_MESSAGE);
+        JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
     private void dbError(SQLException e) {
-        error("Veritabanı hatası: " + e.getMessage());
+        error("Database error: " + e.getMessage());
     }
 
-    // ---------------------------------------------------------------- tablolar
+    // ---------------------------------------------------------------- tables
 
     private static class ProductTableModel extends AbstractTableModel {
-        private static final String[] COLUMNS = {"Ürün", "Fiyat", "Stok", "Eşik"};
+        private static final String[] COLUMNS = {"Product", "Price", "Stock", "Min"};
         private List<Product> rows = List.of();
 
         void setRows(List<Product> newRows) {
@@ -473,7 +473,7 @@ public class ShopView extends JPanel {
     }
 
     private static class CartTableModel extends AbstractTableModel {
-        private static final String[] COLUMNS = {"Ürün", "Adet", "Birim Fiyat", "Tutar"};
+        private static final String[] COLUMNS = {"Product", "Quantity", "Unit Price", "Amount"};
         private List<Cart.Line> rows = List.of();
 
         void setRows(List<Cart.Line> newRows) {
@@ -508,7 +508,7 @@ public class ShopView extends JPanel {
         }
     }
 
-    /** İlk sütun (ad) sola, sayılar sağa dayalı. */
+    /** First column (name) left aligned, numbers right aligned. */
     private static class AlignedRenderer extends DefaultTableCellRenderer {
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value, boolean selected,
@@ -519,7 +519,7 @@ public class ShopView extends JPanel {
         }
     }
 
-    /** Eşiğin altındaki ürünlerin satırı kırmızımsı. */
+    /** Products below the minimum are shown in red. */
     private class ProductRenderer extends AlignedRenderer {
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value, boolean selected,

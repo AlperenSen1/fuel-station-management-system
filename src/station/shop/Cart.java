@@ -4,10 +4,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Kasadaki market sepeti. Veritabanına dokunmaz; satış Checkout ile kaydedilir. */
+/** The shop basket. Does not touch the database; Checkout records the sale. */
 public class Cart {
 
-    /** Sepetteki bir ürün ve adedi. Fiyat, ürünün sepete eklendiği andaki fiyatıdır. */
+    /** A product in the basket. The price is the one at the time it was added. */
     public record Line(Product product, int qty) {
         public long amountKurus() {
             return product.priceKurus() * qty;
@@ -16,15 +16,15 @@ public class Cart {
 
     private final Map<Long, Line> lines = new LinkedHashMap<>();
 
-    /** Aynı ürün tekrar eklenirse adedi artar. Sepetteki toplam adet stoğu geçemez. */
+    /** Adding a product again raises its quantity, never above the stock. */
     public void add(Product product, int qty) {
         if (qty <= 0) {
-            throw new IllegalArgumentException("Adet en az 1 olmalı.");
+            throw new IllegalArgumentException("Quantity must be at least 1.");
         }
         int newQty = qtyOf(product.id()) + qty;
         if (newQty > product.stock()) {
             throw new IllegalArgumentException(
-                    product.name() + " için stokta yalnızca " + product.stock() + " adet var.");
+                    product.name() + " has only " + product.stock() + " in stock.");
         }
         lines.put(product.id(), new Line(product, newQty));
     }

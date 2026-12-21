@@ -8,8 +8,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class CartTest {
-    private static final Product WATER = new Product(1, "Su 0,5 L", 1000, 100, 20);
-    private static final Product OIL = new Product(5, "Motor Yağı 1 L", 45000, 3, 5);
+    private static final Product WATER = new Product(1, "Water 0.5 L", 1000, 100, 20);
+    private static final Product OIL = new Product(5, "Motor Oil 1 L", 45000, 3, 5);
 
     @Test
     void addsLinesAndTotals() {

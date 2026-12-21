@@ -100,12 +100,12 @@ class CheckoutTest {
     void insufficientStockCreatesNoRecords() throws SQLException {
         Cart cart = new Cart();
         cart.add(product(1), 2);
-        // Sepet eski bir listeye göre doldurulmuş: ekranda 10 görünüyordu ama veritabanında 3 var.
-        cart.add(new Product(5, "Motor Yağı 1 L", 45000, 10, 5), 4);
+        // The basket was filled from an old list: it showed 10 but the database has 3.
+        cart.add(new Product(5, "Motor Oil 1 L", 45000, 10, 5), 4);
 
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
                 () -> Checkout.complete(cart, "34ABC123", Payment.CASH, 182_000));
-        assertTrue(e.getMessage().startsWith("Stokta yeterli Motor Yağı 1 L yok"), e.getMessage());
+        assertTrue(e.getMessage().startsWith("Not enough stock of Motor Oil 1 L"), e.getMessage());
         assertNothingChanged();
     }
 
@@ -115,7 +115,7 @@ class CheckoutTest {
         cart.add(product(1), 2);
         assertThrows(IllegalArgumentException.class, () -> Checkout.complete(cart, "", null, 0));
 
-        // Bakiye sepetin bir kısmını karşılıyor; kalan için yine ödeme türü gerekir.
+        // The balance covers part of the basket; the rest still needs a payment type.
         Cart big = new Cart();
         big.add(product(5), 3);
         big.add(product(4), 6);
@@ -134,7 +134,7 @@ class CheckoutTest {
 
     @Test
     void balanceGrewSinceShownCreatesNoRecords() throws SQLException {
-        // Kasiyer 06XYZ06 için 0 TL indirim gördü; bu arada pompada 100 L ödendi.
+        // The cashier saw 0 TL discount for 06XYZ06; meanwhile 100 L were paid at the pump.
         TestDb.exec("INSERT INTO fuel_sale (pump, plate, fuel, ml, price_kurus, amount_kurus, payment)"
                 + " VALUES (5, '06XYZ06', 'DIESEL', 100000, 4600, 460000, 'CARD')");
         Cart cart = new Cart();
@@ -142,7 +142,7 @@ class CheckoutTest {
 
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
                 () -> Checkout.complete(cart, "06XYZ06", Payment.CASH, 0));
-        assertTrue(e.getMessage().startsWith("İndirim bakiyesi değişti"), e.getMessage());
+        assertTrue(e.getMessage().startsWith("The discount balance changed"), e.getMessage());
         assertNothingChanged();
         assertEquals(100_000, Discount.of("06XYZ06").balanceKurus());
     }
@@ -151,7 +151,7 @@ class CheckoutTest {
     void balanceShrankSinceShownCreatesNoRecords() throws SQLException {
         Cart cart = new Cart();
         cart.add(product(1), 2);
-        // Kasiyer 20 TL indirim gördü; bu arada bakiyenin tamamı başka bir satışta kullanıldı.
+        // The cashier saw 20 TL; meanwhile the whole balance was used in another sale.
         TestDb.exec("INSERT INTO shop_sale (plate, total_kurus, discount_kurus) VALUES ('34ABC123', 200000, 200000)");
 
         assertThrows(IllegalArgumentException.class, () -> Checkout.complete(cart, "34ABC123", Payment.CARD, 2000));

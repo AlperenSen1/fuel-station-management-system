@@ -20,8 +20,8 @@ class PriceViewTest {
         assertEquals(-1, PriceView.parseKurus("abc"));
         assertEquals(-1, PriceView.parseKurus("-5"));
         assertEquals(-1, PriceView.parseKurus("0"));
-        assertEquals(-1, PriceView.parseKurus("45,555")); // 2'den fazla küsurat
+        assertEquals(-1, PriceView.parseKurus("45,555")); // more than 2 decimals
         assertEquals(-1, PriceView.parseKurus("1,2,3"));
-        assertEquals(-1, PriceView.parseKurus("99999999999")); // çok büyük
+        assertEquals(-1, PriceView.parseKurus("99999999999")); // too large
     }
 }

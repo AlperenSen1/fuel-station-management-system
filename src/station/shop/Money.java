@@ -4,15 +4,15 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Kuruş ↔ ekranda yazılan TL dönüşümü. Binlik ayırıcı kullanılmaz: 1234,50 TL. */
+/** Converts between kurus and the TL text on screen, without thousands separators: 1234,50 TL. */
 public final class Money {
-    // En fazla 9 basamak lira (taşma olmasın), ondalık ayırıcı virgül veya nokta, en fazla 2 basamak kuruş.
+    // At most 9 lira digits (no overflow), comma or dot, at most 2 kurus digits.
     private static final Pattern TL = Pattern.compile("(\\d{1,9})(?:[.,](\\d{1,2}))?");
 
     private Money() {
     }
 
-    /** "45", "45,5", "45,50", "45.50 TL" → kuruş. Geçersizse IllegalArgumentException. */
+    /** "45", "45,5", "45,50", "45.50 TL" -> kurus. IllegalArgumentException if invalid. */
     public static long parse(String text) {
         String s = text == null ? "" : text.strip();
         if (s.toUpperCase(Locale.ROOT).endsWith("TL")) {
@@ -20,14 +20,14 @@ public final class Money {
         }
         Matcher m = TL.matcher(s);
         if (!m.matches()) {
-            throw new IllegalArgumentException("Geçersiz tutar: \"" + text + "\" (örnek: 45,50)");
+            throw new IllegalArgumentException("Invalid amount: \"" + text + "\" (example: 45,50)");
         }
         long lira = Long.parseLong(m.group(1));
         String fraction = m.group(2) == null ? "00" : (m.group(2) + "0").substring(0, 2);
         return lira * 100 + Long.parseLong(fraction);
     }
 
-    /** 4550 → "45,50" (düzenleme alanları için, parse ile geri okunur). */
+    /** 4550 -> "45,50" (for edit fields, parse reads it back). */
     public static String plain(long kurus) {
         String sign = kurus < 0 ? "-" : "";
         long abs = Math.abs(kurus);

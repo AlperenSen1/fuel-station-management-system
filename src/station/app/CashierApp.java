@@ -22,14 +22,14 @@ public class CashierApp {
 
     private static void showWindow() {
         JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab("Pompalar", new LiveView());
-        tabs.addTab("Fiyatlar", new PriceView());
-        tabs.addTab("Market", new ShopView());
-        tabs.addTab("Plaka", new PlateView());
-        tabs.addTab("Tanklar", new TankView().getPanel());
-        tabs.addTab("Rapor", new ReportView().getPanel());
+        tabs.addTab("Pumps", new LiveView());
+        tabs.addTab("Prices", new PriceView());
+        tabs.addTab("Shop", new ShopView());
+        tabs.addTab("Plate", new PlateView());
+        tabs.addTab("Tanks", new TankView().getPanel());
+        tabs.addTab("Report", new ReportView().getPanel());
 
-        JFrame frame = new JFrame("Akaryakıt İstasyonu");
+        JFrame frame = new JFrame("Fuel Station");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.add(new TankWarningBar().getPanel(), BorderLayout.NORTH);
         frame.add(tabs, BorderLayout.CENTER);

@@ -76,11 +76,11 @@ public final class Db {
               (2, '06XYZ06', 'GASOLINE95', 40000, 4500, 180000);
 
             INSERT INTO product (id, name, price_kurus, stock, min_stock) VALUES
-              (1, 'Su 0,5 L',        1000, 100, 20),
-              (2, 'Kola 1 L',        4500,  40, 10),
-              (3, 'Çikolata',        2500,  60, 15),
-              (4, 'Cam Suyu 3 L',   12000,  25,  5),
-              (5, 'Motor Yağı 1 L', 45000,   3,  5);  -- below the threshold
+              (1, 'Water 0.5 L',        1000, 100, 20),
+              (2, 'Cola 1 L',        4500,  40, 10),
+              (3, 'Chocolate',        2500,  60, 15),
+              (4, 'Washer Fluid 3 L',   12000,  25,  5),
+              (5, 'Motor Oil 1 L', 45000,   3,  5);  -- below the threshold
 
             -- Shop sale without a discount.
             INSERT INTO shop_sale (id, total_kurus, payment) VALUES (1, 4500, 'CASH');

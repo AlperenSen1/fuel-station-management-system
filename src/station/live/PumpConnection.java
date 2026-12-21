@@ -16,13 +16,13 @@ import java.sql.SQLException;
 import station.common.Db;
 import station.price.PriceDb;
 
-/** Bir pompanın bağlantısı. Her pompa için ayrı bir thread. */
+/** One pump's connection. Each pump has its own thread. */
 public class PumpConnection extends Thread {
     private final CashServer server;
     private final Socket socket;
     private final BufferedReader in;
     private final PrintWriter out;
-    private Pump pump; // HELLO gelene kadar null
+    private Pump pump; // null until HELLO arrives
 
     public PumpConnection(CashServer server, Socket socket) throws IOException {
         this.server = server;
@@ -40,12 +40,12 @@ public class PumpConnection extends Thread {
                 try {
                     handle(line);
                 } catch (Exception e) {
-                    // Bozuk veya geçersiz mesaj: yaz ve devam et, sunucu çökmesin.
-                    System.out.println("Mesaj yok sayıldı: " + line + " (" + e + ")");
+                    // Broken or invalid message: log it and go on, the server must not crash.
+                    System.out.println("Message ignored: " + line + " (" + e + ")");
                 }
             }
         } catch (IOException e) {
-            System.out.println("Bağlantı koptu: " + e.getMessage());
+            System.out.println("Connection lost: " + e.getMessage());
         }
 
         if (pump != null) {
@@ -54,11 +54,11 @@ public class PumpConnection extends Thread {
         try {
             socket.close();
         } catch (IOException e) {
-            // zaten kapalı
+            // already closed
         }
     }
 
-    /** Pompaya bir satır gönderir. Başka thread'lerden de çağrılabilir. */
+    /** Sends one line to the pump. May be called from other threads. */
     public synchronized void send(String line) {
         out.println(line);
     }
@@ -72,7 +72,7 @@ public class PumpConnection extends Thread {
             return;
         }
         if (pump == null) {
-            throw new IllegalStateException("Önce HELLO gelmeli");
+            throw new IllegalStateException("HELLO must come first");
         }
 
         switch (type) {
@@ -99,16 +99,16 @@ public class PumpConnection extends Thread {
                 pump.fixed();
                 break;
             default:
-                throw new IllegalArgumentException("Bilinmeyen mesaj türü: " + type);
+                throw new IllegalArgumentException("Unknown message type: " + type);
         }
     }
 
     private void hello(int number) throws SQLException {
         if (pump != null) {
-            throw new IllegalStateException("HELLO zaten geldi");
+            throw new IllegalStateException("HELLO already received");
         }
         if (number < 1 || number > 6) {
-            throw new IllegalArgumentException("Pompa numarası 1-6 arası olmalı");
+            throw new IllegalArgumentException("Pump number must be 1-6");
         }
         Pump p = server.getPump(number);
         p.connect(this);

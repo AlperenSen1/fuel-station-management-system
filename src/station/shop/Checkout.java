@@ -8,12 +8,12 @@ import java.sql.Types;
 import java.time.YearMonth;
 import station.common.Db;
 
-/** Market satışını tamamlar: satış, kalemler, stok düşümü ve indirim tek transaction'da. */
+/** Completes a shop sale: sale, items, stock and discount in one transaction. */
 public final class Checkout {
     private Checkout() {
     }
 
-    /** Tamamlanan satışın özeti. payment null ise tamamı indirimle ödenmiştir. */
+    /** Summary of a sale. payment is null when the discount covered all of it. */
     public record Receipt(long saleId, String plate, long totalKurus, long discountKurus, Payment payment) {
         public long paidKurus() {
             return totalKurus - discountKurus;
@@ -21,26 +21,26 @@ public final class Checkout {
     }
 
     /**
-     * Plaka girilmişse bakiyeden min(bakiye, sepet toplamı) düşülür, kalanı nakit veya kartla alınır.
-     * Kalan sıfırsa verilen ödeme türü yok sayılır. Herhangi bir hata olursa (yetersiz stok, ödeme
-     * türü seçilmemiş, geçersiz plaka, bakiye değişmiş) hiçbir kayıt oluşmaz ve stok değişmez.
+     * With a plate, min(balance, basket total) is deducted and the rest is paid by cash or card.
+     * If nothing is left, the payment type is ignored. On any error (stock, missing payment type,
+     * invalid plate, changed balance) nothing is recorded and the stock is unchanged.
      *
-     * @param plateInput kullanıcının yazdığı plaka; boşsa indirimsiz satış
-     * @param payment kalan tutar için CASH veya CARD; tamamı indirimle ödenecekse null olabilir
-     * @param shownDiscountKurus kasiyere gösterilen indirim. Bakiye o andan beri değiştiyse (ör. pompada
-     *     ödeme alındı) kasiyerin onayladığından farklı bir tutar kaydedilmesin diye satış yapılmaz.
+     * @param plateInput the typed plate; empty means no discount
+     * @param payment CASH or CARD for the rest; may be null if the discount covers all
+     * @param shownDiscountKurus discount shown to the cashier. If the balance changed since then,
+     * nothing is sold, so no other amount than the confirmed one is recorded.
      */
     public static Receipt complete(Cart cart, String plateInput, Payment payment, long shownDiscountKurus)
             throws SQLException {
         if (cart.isEmpty()) {
-            throw new IllegalArgumentException("Sepet boş.");
+            throw new IllegalArgumentException("The basket is empty.");
         }
         String plate = Plates.normalize(plateInput);
         long total = cart.totalKurus();
 
         try (Connection c = Db.connect()) {
-            // Db.connect() IMMEDIATE kipinde: transaction başlarken yazma kilidi alınır, bakiye
-            // okunduktan sonra başka bir yazma araya giremez.
+            // Db.connect() is IMMEDIATE: the write lock is taken when the transaction starts, so no other
+            // write can happen after the balance is read.
             c.setAutoCommit(false);
             try {
                 long discount = 0;
@@ -48,15 +48,15 @@ public final class Checkout {
                     discount = Math.min(Discount.of(c, plate, YearMonth.now()).balanceKurus(), total);
                 }
                 if (discount != shownDiscountKurus) {
-                    throw new IllegalArgumentException("İndirim bakiyesi değişti: ekranda "
-                            + Money.format(shownDiscountKurus) + ", şu an " + Money.format(discount)
-                            + ". Tutarı kontrol edip tekrar deneyin.");
+                    throw new IllegalArgumentException("The discount balance changed: screen showed "
+                            + Money.format(shownDiscountKurus) + ", now it is " + Money.format(discount)
+                            + ". Check the amount and try again.");
                 }
                 Payment paidWith = null;
                 if (discount < total) {
                     if (payment == null) {
                         throw new IllegalArgumentException(
-                                "Kalan " + Money.format(total - discount) + " için nakit veya kart seçin.");
+                                "Choose cash or card for the remaining " + Money.format(total - discount) + ".");
                     }
                     paidWith = payment;
                 }
@@ -96,7 +96,7 @@ public final class Checkout {
         }
     }
 
-    /** Stok yetmiyorsa satır güncellenmez ve satış geri alınır. */
+    /** If the stock is too low the row is not updated and the sale is rolled back. */
     private static void takeFromStock(Connection c, Cart.Line line) throws SQLException {
         try (PreparedStatement s = c.prepareStatement(
                 "UPDATE product SET stock = stock - ? WHERE id = ? AND stock >= ?")) {
@@ -104,8 +104,8 @@ public final class Checkout {
             s.setLong(2, line.product().id());
             s.setInt(3, line.qty());
             if (s.executeUpdate() == 0) {
-                throw new IllegalArgumentException("Stokta yeterli " + line.product().name()
-                        + " yok. Ürün listesini yenileyip sepeti kontrol edin.");
+                throw new IllegalArgumentException("Not enough stock of " + line.product().name()
+                        + ". Refresh the product list and check the basket.");
             }
         }
     }

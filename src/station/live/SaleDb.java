@@ -7,10 +7,10 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import station.common.Db;
 
-/** Yakıt satışlarını (fuel_sale tablosu) okur ve yazar. */
+/** Reads and writes fuel sales (fuel_sale table). */
 public class SaleDb {
 
-    /** Pompanın ödenmemiş satışı. Yoksa null. */
+    /** The pump's unpaid sale, or null. */
     public static Sale findUnpaidSale(int pump) throws SQLException {
         String sql = "SELECT id, plate, fuel, ml, price_kurus, amount_kurus FROM fuel_sale"
                 + " WHERE pump = ? AND payment IS NULL ORDER BY id LIMIT 1";
@@ -32,7 +32,7 @@ public class SaleDb {
         }
     }
 
-    /** Yeni satışı ödeme bekliyor olarak (payment = NULL) kaydeder ve id'sini döner. */
+    /** Saves a new sale as unpaid (payment = NULL) and returns its id. */
     public static int saveSale(int pump, String plate, String fuel, int ml, int priceKurus, int amountKurus)
             throws SQLException {
         String sql = "INSERT INTO fuel_sale (pump, plate, fuel, ml, price_kurus, amount_kurus) VALUES (?, ?, ?, ?, ?, ?)";
@@ -47,7 +47,7 @@ public class SaleDb {
             ps.setInt(6, amountKurus);
             ps.executeUpdate();
 
-            // Aynı bağlantıda son eklenen satırın id'si
+            // Id of the last row added on this connection
             ResultSet rs = s.executeQuery("SELECT last_insert_rowid()");
             rs.next();
             return rs.getInt(1);
@@ -55,9 +55,9 @@ public class SaleDb {
     }
 
     /**
-     * Satışın ödemesini kaydeder (payment = CASH veya CARD).
-     * Satış zaten ödenmişse hiçbir şey değişmez ve false döner;
-     * böylece aynı satış iki kez ödenemez.
+     * Saves the payment of a sale (payment = CASH or CARD).
+     * A paid sale is not changed and false is returned,
+     * so a sale cannot be paid twice.
      */
     public static boolean pay(int saleId, String payment) throws SQLException {
         String sql = "UPDATE fuel_sale SET payment = ? WHERE id = ? AND payment IS NULL";

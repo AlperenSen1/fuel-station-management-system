@@ -1,9 +1,9 @@
 package station.shop;
 
-/** product tablosundaki bir satır. Fiyat kuruş cinsindendir. */
+/** A row of the product table. The price is in kurus. */
 public record Product(long id, String name, long priceKurus, int stock, int minStock) {
 
-    /** Stok eşiğin altındaysa uyarı gösterilir. */
+    /** A warning is shown when the stock is below the minimum. */
     public boolean belowMin() {
         return stock < minStock;
     }

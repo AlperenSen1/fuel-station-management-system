@@ -8,7 +8,7 @@ import java.io.PrintWriter;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 
-/** Testler için sahte pompa: kasaya JSON satırları yollar, cevapları okur. */
+/** Fake pump for tests: sends JSON lines to the cashier and reads the replies. */
 class FakePump {
     private final Socket socket;
     private final BufferedReader in;
@@ -16,7 +16,7 @@ class FakePump {
 
     FakePump(int port) throws IOException {
         socket = new Socket("localhost", port);
-        socket.setSoTimeout(2000); // cevap gelmezse test sonsuza kadar beklemesin
+        socket.setSoTimeout(2000); // do not wait forever without a reply
         in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
         out = new PrintWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8), true);
     }
